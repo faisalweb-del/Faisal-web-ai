@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+.vercel/
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
+.DS_Store

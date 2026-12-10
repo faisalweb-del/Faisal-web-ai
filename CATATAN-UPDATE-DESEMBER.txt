@@ -1,9 +1,11 @@
 UPDATE DESEMBER 2026 (di atas versi 1.1)
 
 FILE YANG BERUBAH / BARU (timpa di GitHub, lalu Vercel deploy otomatis):
+- glass.css           (BARU, Liquid Glass)
 - index.html          (back HP, reaksi satu-satu, skeleton, link polish.css, meta)
 - polish.css          (BARU, taruh di folder utama bersama index.html)
 - vercel.json         (header keamanan + CSP mode lapor)
+- version.json        (naik ke 1.2)
 - api/_lib.js, api/chat.js, api/assist.js, api/tts.js, api/config.js, api/contacts.js
 
 1. TOMBOL BACK / GESTURE HP
@@ -29,6 +31,35 @@ FILE YANG BERUBAH / BARU (timpa di GitHub, lalu Vercel deploy otomatis):
      (Content-Security-Policy-Report-Only). Cek Console browser beberapa hari; kalau tidak ada pelanggaran yang bikin fitur rusak,
      ganti nama header-nya jadi Content-Security-Policy.
    - Opsional: Firestore > TTL policy, koleksi "ratelimit", field "exp", supaya dokumen limiter lama terhapus otomatis.
+
+   TAMBAHAN HASIL AUDIT (tahap 2):
+   - [PENTING] Akun developer: dulu, kalau akun developer belum tercatat, server memilih akun mana pun yang terdaftar dengan
+     email developer TANPA cek verifikasi. Sekarang wajib emailVerified. Ini yang memberi hak Dummy, centang hijau, dan Pro gratis.
+   - [PENTING] Notifikasi push (SSRF): endpoint https apa pun diterima, jadi server bisa disuruh mengirim permintaan ke alamat sembarang.
+     Sekarang hanya host resmi (FCM, Mozilla, Apple, Windows), dicek saat daftar DAN saat kirim (langganan lama ikut disaring).
+   - Tombol balas di notifikasi kini benar-benar sekali pakai per pesan (sebelumnya bisa dipakai ulang sampai 3 hari).
+   - Pesan error internal login tidak lagi dikirim ke pengunjung (hanya di Vercel Logs).
+   - Batas harian saluran (post/hari, buat saluran) pindah ke Firestore. Sinkron chat per akun dibatasi 300 KB per chat.
+   - .gitignore baru supaya .env / kunci service account tidak pernah ikut ke GitHub.
+   - Diperiksa dan AMAN: kepemilikan data (thread selalu dihitung dari akun yang login), admin/saluran/grup hanya untuk pemilik,
+     lampiran hanya jenis aman (tanpa SVG/HTML), tidak ada kunci rahasia di repo, tidak ada XSS dari data pengguna.
+   - Yang TIDAK bisa gue cek dari sini: Firestore Rules di Firebase Console (harus "tolak semua", lihat PASANG-FIREBASE.md),
+     isi env Vercel, dan kerentanan paket npm. Jalankan "npm audit" di komputer, dan aktifkan verifikasi email di Firebase Auth.
+
+5. LIQUID GLASS (glass.css + blok "LIQUID GLASS" di index.html)
+   - Bar bawah jadi pil kaca melayang. Ada "lensa" kaca yang meluncur ke tab aktif (bisa digeser dengan jari) dan membesar saat ditekan.
+     Menu, dialog, tombol +, kolom cari, dan chip ikut berbahan kaca (blur + garis tepi tipis), latar diberi gradasi lembut.
+   - Aturan: otomatis aktif di Android 16 ke atas. Di bawah Android 16 tidak bisa dipakai (tombol di Pengaturan > Liquid Glass hanya memberi info).
+     Akun developer boleh mengaktifkannya di versi Android berapa pun (untuk tester). Di Android 16+ pengguna tetap bisa mematikannya.
+   - Versi Android dibaca lewat User-Agent Client Hints. Kalau versi tidak terdeteksi, dianggap belum didukung (kecuali developer).
+   - Ini hanya cek tampilan di HP, bukan pengaman. Mau cabut fitur: hapus baris <link ... glass.css> di index.html.
+
+6. PRIVASI UNDANGAN GRUP (baru)
+   Kontak bisa disimpan tanpa persetujuan, jadi dulu siapa pun yang tahu nomor lo bisa memasukkan lo ke grup. Sekarang di
+   Pengaturan > "Undangan grup" ada 3 pilihan: Semua (bawaan) / Hanya orang yang juga kamu simpan / Tidak ada. Dicek di server
+   (op setginv, fungsi inviteOk) saat bikin grup dan tambah anggota. Teman yang menolak dilewati, dan pembuat grup diberi tahu.
+   Liquid Glass juga diperluas ke header dan kolom ketik chat (CSS saja, layout tidak diubah).
+   version.json dinaikkan ke 1.2, jadi pengguna APK versi 1.0 akan melihat daftar "Yang baru".
 
 4. CATATAN JUJUR
    - Back HP diuji dengan simulasi riwayat browser (semua skenario lolos), BELUM di HP asli. Tolong coba di APK sebelum rilis.

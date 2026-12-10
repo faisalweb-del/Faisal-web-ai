@@ -1492,6 +1492,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 .fcard i { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-style: normal; font-size: 26px; border-radius: 8px; background: rgba(255,255,255,.55); } .fc-tx { min-width: 0; } .fc-tx b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fc-tx small { opacity: .6; font-size: 12px; }
 </style>
 <link rel="stylesheet" href="polish.css?v=1">
+<link rel="stylesheet" href="glass.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="img/pm-512.png" alt="" width="132" height="132"><b>Partical Message</b></div>
@@ -1973,6 +1974,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 <script>
 (function () {
   var FZ_BOOT = Date.now();
+  var GL = { ok: false, ver: 0 }, glassPlace = function () {};
   var $ = function (s) { return document.querySelector(s); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
@@ -4101,7 +4103,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     box.setAttribute('aria-busy', 'true');
   }
   function renderPm() {
-    var box = $('#pm-box'); if (!box) return; box.replaceChildren(); box.removeAttribute('aria-busy'); renderChips();
+    var box = $('#pm-box'); if (!box) return; box.replaceChildren(); box.removeAttribute('aria-busy'); renderChips(); try { glassSync(); } catch (e) {}
     if (ctOn() && !ct.me && Date.now() - FZ_BOOT < 9000) { skelRows(box, 6); return; } try { var un0 = allChats().filter(unreadOf).length; document.title = (un0 ? '(' + un0 + ') ' : '') + 'Partical Message'; } catch (e) {}
     var q = (($('#home-q') || {}).value || '').trim().toLowerCase();
     var friends = allChats();
@@ -5689,6 +5691,23 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     b.appendChild(pushCard());
     setRow(b, 'Suara Faisal', 'Pilih suara dan atur balasan otomatis lewat VN.', 'Atur', function () { setS.hidden = true; hideHome(); $('#btn-voice').click(); });
     setRow(b, 'Tema aplikasi', 'Sekarang: ' + ({ '0': 'Gelap', '1': 'Terang', '2': 'Otomatis (ikut HP)' })[ltMode()] + '. Berlaku di seluruh aplikasi.', 'Ganti', function () { try { localStorage.setItem('fz-lt', ({ '0': '1', '1': '2', '2': '0' })[ltMode()]); } catch (e) {} uiPrefs(); openSettings(); });
+    (function () {
+      var allowed = glassAllowed(), on = glassOn();
+      var desc = allowed
+        ? 'Bar bawah melayang berbahan kaca dengan lensa yang meluncur, plus menu dan tombol transparan. Sekarang: ' + (on ? 'Aktif' : 'Mati') + (GL.ok ? ' (otomatis di Android ' + GL.ver + ').' : ' (mode penguji developer, HP ini bukan Android 16).')
+        : 'Butuh Android 16 atau lebih baru' + (GL.ver ? ' (HP ini Android ' + GL.ver + ').' : ' (versi Android HP ini tidak terdeteksi).');
+      setRow(b, 'Liquid Glass', desc, allowed ? (on ? 'Matikan' : 'Aktifkan') : 'Info', function () {
+        if (!glassAllowed()) { toast('Liquid Glass butuh Android 16 atau lebih baru.', 2600); return; }
+        lsSet('fz-glass', on ? 'off' : 'on'); glassSync(); openSettings();
+      });
+    })();
+    if (ctOn() && ct.me) {
+      var gvN = { all: 'Semua orang yang menyimpan kontakmu', contacts: 'Hanya orang yang juga kamu simpan', none: 'Tidak ada' }, gv0 = ct.me.ginv || 'all';
+      setRow(b, 'Undangan grup', 'Siapa yang boleh memasukkanmu ke grup. Sekarang: ' + gvN[gv0] + '.', 'Ubah', async function () {
+        var nx = gv0 === 'all' ? 'contacts' : (gv0 === 'contacts' ? 'none' : 'all');
+        try { await capi({ op: 'setginv', v: nx }); ct.me.ginv = nx; toast('Undangan grup: ' + gvN[nx], 2400); openSettings(); } catch (e) { toast(netMsg(e), 2400); }
+      });
+    }
     setRow(b, 'Wallpaper chat', wpHas() ? 'Wallpaper kustom aktif. Hanya terlihat di HP ini.' : 'Pakai foto dari galerimu sebagai latar chat. Hanya terlihat di HP ini, tidak dilihat orang lain.', wpHas() ? 'Ganti' : 'Pilih', function () { wpPick(); });
     if (wpHas()) setRow(b, 'Hapus wallpaper', 'Kembali ke latar bawaan.', 'Hapus', function () { wpClear(); openSettings(); });
     b.appendChild(el('div', 'set-sec', '⭐ Tampilan Pro'));
@@ -5731,7 +5750,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function ltGet() { var m = ltMode(); if (m === '2') { try { return matchMedia('(prefers-color-scheme: light)').matches; } catch (e) { return false; } } return m === '1'; }
   try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { uiPrefs(); }); } catch (e) {}
   try { if (localStorage.getItem('fz-wc') === null && localStorage.getItem('fz-lt') === null) localStorage.setItem('fz-lt', '1'); } catch (e) {}
-  function uiPrefs() { var c = document.body.classList; c.toggle('wc', lf('fz-wc', 1) === 1); c.toggle('pro-on', proOn()); c.toggle('lt', ltGet()); c.toggle('prv', lsGet('fz-prv', 0) === 1); acApply(); ['ls-kartu', 'no-tm', 'rm'].forEach(function (k) { c.remove(k); }); if (lsGet('fz-ls', 'n') === 'kartu') c.add('ls-kartu'); if (lf('fz-tm', 1) === 0) c.add('no-tm'); if (lsGet('fz-rm', 0) === 1) c.add('rm'); dndSync(); advApply(); c.toggle('cmp', lsGet('fz-cmp', 0) === 1);
+  function uiPrefs() { var c = document.body.classList; c.toggle('wc', lf('fz-wc', 1) === 1); c.toggle('pro-on', proOn()); c.toggle('lt', ltGet()); c.toggle('prv', lsGet('fz-prv', 0) === 1); acApply(); ['ls-kartu', 'no-tm', 'rm'].forEach(function (k) { c.remove(k); }); if (lsGet('fz-ls', 'n') === 'kartu') c.add('ls-kartu'); if (lf('fz-tm', 1) === 0) c.add('no-tm'); if (lsGet('fz-rm', 0) === 1) c.add('rm'); dndSync(); try { glassSync(); } catch (e) {} advApply(); c.toggle('cmp', lsGet('fz-cmp', 0) === 1);
     BCS.concat(FNS).forEach(function (k) { c.remove('bc-' + k); c.remove('fn-' + k); }); if (proKey('fz-bc') !== 'n') c.add('bc-' + proKey('fz-bc')); if (proKey('fz-fn') !== 'n') c.add('fn-' + proKey('fz-fn'));
     var wx = proKey('fz-wpx'); [].forEach.call(document.querySelectorAll('.pt-log'), function (l) { WPXS.forEach(function (k) { l.classList.remove('wpx-' + k); }); if (wx !== 'n') l.classList.add('wpx-' + wx); }); ['th-aurora', 'th-senja', 'th-galaksi', 'th-neon'].forEach(function (k) { c.remove(k); }); if (thGet() !== 'n') c.add('th-' + thGet()); ['tx-s', 'tx-l', 'tx-xl', 'bb-bulat', 'bb-kotak', 'bb-awan', 'bb-ios', 'bb-tipis'].forEach(function (k) { c.remove(k); }); if (txGet() !== 'n') c.add('tx-' + txGet()); if (bbGet() !== 'n') c.add('bb-' + bbGet()); }
   uiPrefs(); setInterval(uiPrefs, 4000);
@@ -6896,6 +6915,76 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     b.classList.add('pressed'); var off = function () { b.classList.remove('pressed'); b.removeEventListener('pointerup', off); b.removeEventListener('pointerleave', off); b.removeEventListener('pointercancel', off); };
     b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
   }, { passive: true });
+  /* ===== LIQUID GLASS =====
+     Aturan: otomatis aktif di Android 16 ke atas. Di bawah itu tidak bisa dipakai, kecuali akun developer (untuk tester).
+     Versi Android dibaca dari User-Agent Client Hints (UA biasa sudah dibekukan Chrome, jadi tidak bisa dipercaya).
+     CATATAN: ini hanya pengaturan tampilan di sisi HP, bukan pengaman. Tidak ada data yang dilindungi lewat cek ini. */
+  function glassCss() { try { return CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'); } catch (e) { return false; } }
+  function glassIsDev() { return !!(typeof ct !== 'undefined' && ct && ct.me && ct.me.vf); }
+  function glassAllowed() { return glassCss() && (GL.ok || glassIsDev()); }
+  function glassOn() { if (!glassAllowed()) return false; var p = lsGet('fz-glass', ''); return p === 'on' || (p === '' && GL.ok); }
+  function glassSync() {
+    GL.ok = GL.ver >= 16 && glassCss();
+    var on = glassOn(); document.body.classList.toggle('glass', on);
+    if (on) glassLensInit();
+    glassPlace();
+  }
+  function glassDetect() {
+    var ud = navigator.userAgentData, done = false;
+    function fin(v) { if (done) return; done = true; GL.ver = v || 0; glassSync(); }
+    try {
+      if (ud && ud.getHighEntropyValues) {
+        ud.getHighEntropyValues(['platformVersion', 'platform']).then(function (h) {
+          var isAnd = /android/i.test((h && h.platform) || ud.platform || '');
+          fin(isAnd ? (parseInt(String((h && h.platformVersion) || '0').split('.')[0], 10) || 0) : 0);
+        }, function () { fin(0); });
+        return;
+      }
+    } catch (e) {}
+    var m = /Android (\d+)/.exec(navigator.userAgent || ''); fin(m ? parseInt(m[1], 10) || 0 : 0);
+  }
+  function glassLensInit() {
+    var nav = document.querySelector('.home-nav'); if (!nav || nav._gl) return; nav._gl = 1;
+    var lens = el('span', 'glass-lens'); lens.setAttribute('aria-hidden', 'true'); nav.appendChild(lens);
+    function btns() { return [].slice.call(nav.querySelectorAll('button')).filter(function (x) { return x.offsetWidth > 0; }); }
+    function active() { return nav.querySelector('button.on') || btns()[0]; }
+    function place() {
+      var b = active(); if (!b || !b.offsetWidth) return;
+      lens.style.width = b.offsetWidth + 'px'; lens.style.setProperty('--lx', b.offsetLeft + 'px');
+    }
+    glassPlace = place; place();
+    try { new MutationObserver(place).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }); } catch (e) {}
+    try { new ResizeObserver(place).observe(nav); } catch (e) { window.addEventListener('resize', place); }
+    var sx = 0, down = false, dragging = false, suppress = false;
+    nav.addEventListener('pointerdown', function (e) {
+      if (!document.body.classList.contains('glass') || (e.button || 0) > 0) return;
+      down = true; dragging = false; sx = e.clientX; lens.classList.add('grab');
+      var t = e.target.closest && e.target.closest('button');
+      if (t && t.offsetWidth) { lens.style.width = t.offsetWidth + 'px'; lens.style.setProperty('--lx', t.offsetLeft + 'px'); }
+    });
+    nav.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (!dragging && Math.abs(e.clientX - sx) > 8) { dragging = true; lens.classList.add('drag'); try { nav.setPointerCapture(e.pointerId); } catch (er) {} }
+      if (dragging) {
+        var r = nav.getBoundingClientRect(), lw = lens.offsetWidth;
+        lens.style.setProperty('--lx', Math.max(0, Math.min(r.width - lw, e.clientX - r.left - lw / 2)) + 'px');
+      }
+    });
+    nav.addEventListener('pointerup', function (e) {
+      if (!down) return; down = false; lens.classList.remove('grab');
+      if (dragging) {
+        lens.classList.remove('drag'); dragging = false;
+        var r = nav.getBoundingClientRect(), best = null, bd = 1e9;
+        btns().forEach(function (b) { var d = Math.abs(r.left + b.offsetLeft + b.offsetWidth / 2 - e.clientX); if (d < bd) { bd = d; best = b; } });
+        if (best) best.click();
+        suppress = true; setTimeout(function () { suppress = false; }, 350);
+      }
+      place();
+    });
+    nav.addEventListener('pointercancel', function () { down = false; dragging = false; lens.classList.remove('grab', 'drag'); place(); });
+    nav.addEventListener('click', function (e) { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  glassDetect();
   openChat();
 })();
 </script>

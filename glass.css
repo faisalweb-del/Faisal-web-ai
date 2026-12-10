@@ -1,0 +1,122 @@
+/* glass.css: tema "Liquid Glass" (Desember 2026)
+   Hanya aktif kalau <body> punya class "glass". Class itu dipasang oleh index.html saat:
+   - HP Android 16 ke atas (otomatis), atau akun developer yang menyalakannya (untuk tester).
+   Mau hapus fitur ini? Hapus baris <link ... glass.css> di index.html; aplikasi kembali normal. */
+
+body.glass {
+  --g-fill: rgba(30, 37, 54, .46);
+  --g-fill-strong: rgba(30, 37, 54, .66);
+  --g-edge: rgba(255, 255, 255, .17);
+  --g-hi: rgba(255, 255, 255, .38);
+  --g-ink: rgba(255, 255, 255, .74);
+  --g-shadow: 0 10px 30px rgba(0, 0, 0, .34);
+  --g-blur: blur(22px) saturate(170%);
+}
+body.glass.lt {
+  --g-fill: rgba(255, 255, 255, .56);
+  --g-fill-strong: rgba(255, 255, 255, .78);
+  --g-edge: rgba(255, 255, 255, .85);
+  --g-hi: rgba(255, 255, 255, .95);
+  --g-ink: rgba(36, 46, 70, .72);
+  --g-shadow: 0 10px 28px rgba(40, 60, 110, .20);
+}
+
+/* ---------- Latar lembut supaya efek kaca kelihatan ---------- */
+body.glass .home {
+  background:
+    radial-gradient(120% 55% at 12% -5%, rgba(90, 120, 255, .38), transparent 62%),
+    radial-gradient(90% 50% at 105% 28%, rgba(40, 205, 190, .22), transparent 62%),
+    radial-gradient(80% 45% at 0% 100%, rgba(170, 90, 255, .26), transparent 64%),
+    var(--bg) !important;
+}
+body.glass .home .hp, body.glass .home .home-list { background: transparent !important; }
+body.glass .home .home-list { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ---------- Bar bawah: pil kaca melayang ---------- */
+body.glass .home-nav, body.glass.wc .home-nav, body.glass.lt .home-nav {
+  position: absolute !important; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6;
+  padding: 5px !important; border-radius: 999px; overflow: visible; isolation: isolate; touch-action: none;
+  background: var(--g-fill) !important;
+  border: 1px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-shadow), inset 0 1px 0 var(--g-hi), inset 0 -1px 0 rgba(255, 255, 255, .05);
+}
+body.glass .home-nav button, body.glass.wc .home-nav button {
+  position: relative; z-index: 1; background: none !important; border-radius: 999px; padding: 5px 2px 4px;
+  color: var(--g-ink) !important; font-weight: 700; touch-action: none;
+}
+body.glass .home-nav button i, body.glass.wc .home-nav button i { background: transparent !important; width: 44px; height: 26px; transition: transform .38s cubic-bezier(.34, 1.45, .64, 1); }
+body.glass .home-nav button.on, body.glass.wc .home-nav button.on { color: var(--accent) !important; }
+body.glass .home-nav button.on i { transform: scale(1.2) translateY(-1px); }
+body.glass .home-nav button.on svg { stroke-width: 2.4; }
+
+/* "Lensa" kaca yang meluncur ke tab aktif (dan bisa digeser dengan jari) */
+.glass-lens { display: none; }
+body.glass .glass-lens {
+  display: block; position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; pointer-events: none;
+  border-radius: 999px; transform: translateX(var(--lx, 0px)) scale(1); transform-origin: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07));
+  border: 1px solid var(--g-hi);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -8px 16px rgba(255, 255, 255, .07), 0 4px 16px rgba(0, 0, 0, .20);
+  -webkit-backdrop-filter: blur(2px) brightness(1.22) saturate(1.6); backdrop-filter: blur(2px) brightness(1.22) saturate(1.6);
+  transition: transform .5s cubic-bezier(.34, 1.5, .64, 1), width .35s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+body.glass .glass-lens.grab { transform: translateX(var(--lx, 0px)) scale(1.16, 1.22); transition: transform .28s cubic-bezier(.34, 1.5, .64, 1), width .2s; }
+body.glass .glass-lens.drag { transition: width .2s; }
+
+/* ---------- Permukaan kaca lain ---------- */
+body.glass .home-menu, body.glass .ctx-picker, body.glass .pro-card, body.glass .ct-dlg form {
+  background: var(--g-fill-strong) !important; border: 1px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-shadow), inset 0 1px 0 var(--g-hi);
+}
+body.glass .ct-fab {
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--accent) 72%, transparent) !important;
+  border: 1px solid var(--g-hi) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+body.glass .home-search input {
+  background: var(--g-fill) !important; border: 1px solid var(--g-edge) !important; border-radius: 999px;
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--g-hi);
+}
+body.glass .home-chips button {
+  background: var(--g-fill) !important; border: 1px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+
+/* ---------- Header dan kolom ketik di dalam chat (hanya tampilan, layout tidak diubah) ---------- */
+body.glass .ct-head, body.glass.wc .ct-head, body.glass.lt .ct-head {
+  background: var(--g-fill-strong) !important; border-bottom: 1px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .04);
+}
+body.glass .ct-head button:not(.pri) { border: 1px solid var(--g-edge); background: var(--g-fill) !important; border-radius: 50%; box-shadow: inset 0 1px 0 var(--g-hi); }
+body.glass .pt-form, body.glass.wc .pt-form, body.glass.lt .pt-form { background: transparent !important; border-top: 0 !important; }
+body.glass .pt-form textarea, body.glass.wc .pt-form textarea, body.glass.lt .pt-form textarea {
+  background: var(--g-fill) !important; border: 1px solid var(--g-edge) !important; border-radius: 24px; color: var(--fg);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--g-hi);
+}
+/* tombol bulat berbingkai tipis, seperti tombol keypad di video referensi */
+body.glass .pt-form button.pt-ic, body.glass .pt-form button.pt-mic, body.glass .pt-form button.vr-x, body.glass.wc .pt-form button.pt-ic, body.glass.wc .pt-form button.pt-mic {
+  background: var(--g-fill) !important; color: var(--fg) !important; border: 1px solid var(--g-edge) !important; border-radius: 50%;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--g-hi), 0 2px 8px rgba(0, 0, 0, .14);
+}
+body.glass .pt-form button.pt-send, body.glass.wc .pt-form button.pt-send {
+  background: color-mix(in srgb, var(--accent) 78%, transparent) !important; color: var(--on-accent) !important; border: 1px solid var(--g-hi) !important; border-radius: 50% !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 14px rgba(0, 0, 0, .22);
+}
+
+/* HP tanpa dukungan blur: jatuh ke warna padat supaya tetap terbaca */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.glass .home-nav, body.glass .home-menu, body.glass .ctx-picker, body.glass .pro-card, body.glass .ct-dlg form { background: var(--surface) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.glass .glass-lens, body.glass .home-nav button i { transition: none !important; }
+}

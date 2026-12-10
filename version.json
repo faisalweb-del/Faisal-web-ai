@@ -1,8 +1,13 @@
 {
- "latest": "1.1",
+ "latest": "1.2",
  "download": "",
  "force": false,
  "notes": [
+  "Tombol back/gesture HP kini mundur satu layar, tidak langsung keluar aplikasi",
+  "Liquid Glass (Android 16+): bar bawah kaca dengan lensa yang bisa digeser",
+  "Animasi lebih halus, skeleton shimmer saat memuat, reaksi emoji muncul satu per satu",
+  "Privasi baru: atur siapa yang boleh memasukkanmu ke grup (Pengaturan)",
+  "Keamanan diperketat: batas kirim, perlindungan notifikasi, dan header keamanan",
   "Social spotlight: saluran dengan polling, pertanyaan, reaksi, ikuti dan cari",
   "Grup: deskripsi, tanggal dibuat, dan foto grup (admin)",
   "Foto dan video layar penuh dengan menu simpan, salin teks, dan posting di status",
