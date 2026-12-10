@@ -32,7 +32,8 @@ module.exports = async function handler(req, res) {
     if (!user) return;
   }
   const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || 'x').trim();
-  if (limited(user ? user.id : ip)) return bad(res, 429, 'Terlalu sering. Coba lagi beberapa menit lagi.');
+  const lim = user ? await L.rateLimit('assist:' + user.id, 15, 600000) : limited(ip);
+  if (lim) return bad(res, 429, 'Terlalu sering. Coba lagi beberapa menit lagi.');
   if (user) {
     try {
       usage = await L.rpc('faisal_usage', { p_user: user.id });

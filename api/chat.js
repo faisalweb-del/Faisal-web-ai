@@ -128,13 +128,18 @@ module.exports = async function handler(req, res) {
   const orKey = process.env.OPENROUTER_API_KEY, key = process.env.GEMINI_API_KEY;
   // Buka /api/chat di browser untuk cek status server (tidak menampilkan key).
   if (req.method === 'GET') {
+    // Diagnostik hanya kalau ?key= cocok dengan CHECK_KEY (env). Tanpa itu, jangan bocorkan penyedia/model.
+    const ck = process.env.CHECK_KEY;
+    if (!ck || String((req.query && req.query.key) || '') !== ck) return res.status(200).json({ server: 'faisal-ai' });
     return res.status(200).json({ server: 'faisal-ai', versi: 5, login: L.enabled(), penyedia: orKey ? 'openrouter' : key ? 'gemini' : 'belum diatur', key_terbaca: !!(orKey || key), model: orKey ? OR_MODELS : key ? MODEL : null });
   }
   if (req.method !== 'POST') return bad(res, 405, 'Gunakan POST.');
   if (!orKey && !key) return bad(res, 500, 'Server belum diatur: OPENROUTER_API_KEY kosong.');
 
   const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || (req.socket && req.socket.remoteAddress) || 'x').trim();
-  if (limited(ip)) return bad(res, 429, 'Terlalu banyak pesan. Coba lagi beberapa menit lagi.');
+  // Batas per IP dibuat lebih longgar (banyak orang bisa satu IP operator); batas ketat per akun ada setelah login.
+  const ipLimited = L.enabled() ? await L.rateLimit('chat-ip:' + ip, LIMIT_PER_WINDOW * 3, WINDOW_MS) : limited(ip);
+  if (ipLimited) return bad(res, 429, 'Terlalu banyak pesan. Coba lagi beberapa menit lagi.');
 
   const c = clean(req.body);
   if (!c) return bad(res, 400, 'Pesan tidak valid.');
@@ -145,6 +150,7 @@ module.exports = async function handler(req, res) {
   if (L.enabled()) {
     user = await L.requireUser(req, res);
     if (!user) return;
+    if (await L.rateLimit('chat-u:' + user.id, LIMIT_PER_WINDOW, WINDOW_MS)) return bad(res, 429, 'Terlalu banyak pesan. Coba lagi beberapa menit lagi.');
     try {
       usage = await L.rpc('faisal_usage', { p_user: user.id });
       if (!usage.chat_ok) {

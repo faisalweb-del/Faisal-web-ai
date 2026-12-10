@@ -12,10 +12,13 @@ async function devUid(db) { // akun developer: terdaftar saat dia masuk dengan D
   if (_dev.uid && Date.now() - _dev.t < 60000) return _dev.uid;
   let uid = '';
   try { const s = await db.collection('config').doc('dev').get(); if (s.exists) uid = s.data().uid || ''; } catch (e) {}
-  if (!uid) { try { uid = (await L.admin().auth().getUserByEmail(DEV_EMAIL)).uid || ''; if (uid) await db.collection('config').doc('dev').set({ uid, ts: Date.now() }); } catch (e) {} }
+  if (!uid) { try { const du = await L.admin().auth().getUserByEmail(DEV_EMAIL); uid = du.emailVerified ? (du.uid || '') : ''; if (uid) await db.collection('config').doc('dev').set({ uid, ts: Date.now() }); } catch (e) {} }
   if (!uid) { try { const n = await db.collection('numbers').doc(DEV_NUMBER).get(); if (n.exists) uid = n.data().uid || ''; } catch (e) {} }
   _dev = { uid, t: Date.now() }; return uid;
 }
+// Endpoint push hanya boleh ke layanan resmi browser. Tanpa ini, orang bisa menyuruh server kita mengirim permintaan ke alamat sembarang (SSRF).
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|updates-autopush\.(stage\.)?mozaws\.net|[\w-]+\.push\.apple\.com|web\.push\.apple\.com|[\w.-]+\.notify\.windows\.com|[\w-]+\.push\.services\.mozilla\.com)$/i;
+function pushHostOk(ep) { try { const u = new URL(ep); return u.protocol === 'https:' && !u.port && !u.username && PUSH_HOSTS.test(u.hostname); } catch (e) { return false; } }
 const FX_FREE = ['boom', 'bisik'];
 async function isProUid(db, uid) { try { if (uid === (await devUid(db))) return true; const u = await L.rpc('faisal_usage', { p_user: uid }); return !!(u && u.plan === 'pro'); } catch (e) { return false; } }
 const FX_OK = ['boom', 'jatuh', 'bisik', 'teriak', 'api', 'salju', 'hati', 'bintang'];
@@ -117,7 +120,7 @@ async function notify(db, toId, fromId, entry, fromProfile, text, ack) {
   w.setVapidDetails(vapidSubject(), keys.publicKey, keys.privateKey);
   const nm = ((entry && ((entry.first || '') + ' ' + (entry.last || '')).trim()) || (fromProfile && fromProfile.name) || '').trim() || 'Pesan baru';
   const payload = JSON.stringify({ title: nm, body: text.slice(0, 120), tag: 'chat-' + fromId, url: '/?chat=' + fromId, ack: ack || undefined });
-  await Promise.all(snap.docs.slice(0, 5).map(async (d) => {
+  await Promise.all(snap.docs.filter((d) => pushHostOk(String(((d.data().sub) || {}).endpoint || ''))).slice(0, 5).map(async (d) => {
     try { await w.sendNotification(d.data().sub, payload, { TTL: 3600, urgency: 'high' }); }
     catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { try { await pcol.doc(d.id).delete(); } catch (x) {} } }
   }));
@@ -130,7 +133,7 @@ async function notifyUser(db, toId, payload) {
   const keys = await vapidKeys(db, w);
   w.setVapidDetails(vapidSubject(), keys.publicKey, keys.privateKey);
   const body = JSON.stringify(payload);
-  await Promise.all(snap.docs.slice(0, 5).map(async (d) => {
+  await Promise.all(snap.docs.filter((d) => pushHostOk(String(((d.data().sub) || {}).endpoint || ''))).slice(0, 5).map(async (d) => {
     try { await w.sendNotification(d.data().sub, body, { TTL: 3600, urgency: 'high' }); }
     catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { try { await pcol.doc(d.id).delete(); } catch (x) {} } }
   }));
@@ -161,7 +164,7 @@ module.exports = async function handler(req, res) {
       if (hit('nact' + ip, 60, 60 * 1000) || hit('nactu' + u, 40, 60 * 1000)) return res.status(429).json({ error: 'Terlalu cepat.' });
       if (!['read', 'reply'].includes(act) || !/^[\w-]{3,200}$/.test(t) || !/^[\w-]{1,80}$/.test(u) || !/^[\w-]{6,40}$/.test(mid) || !/^[a-f0-9]{16}$/.test(rk)) return res.status(400).json({ error: 'Tidak valid.' });
       const db0 = L.admin().firestore(), tref = db0.collection('threads').doc(t), ms = await tref.collection('msgs').doc(mid).get();
-      if (!ms.exists || ms.data().rk !== rk || ms.data().from === u || tid(ms.data().from, u) !== t || Date.now() - ms.data().ts > 3 * 864e5) return res.status(403).json({ error: 'Tidak bisa diproses.' });
+      if (!ms.exists || ms.data().rk !== rk || ms.data().from === u || tid(ms.data().from, u) !== t || Date.now() - ms.data().ts > 3 * 864e5 || (act === 'reply' && ms.data().rrep)) return res.status(403).json({ error: 'Tidak bisa diproses.' });
       const from = ms.data().from, meta = await tref.get(), md = meta.exists ? meta.data() : {};
       const readTs = Math.max(ms.data().ts, md.lastFrom && md.lastFrom !== u ? (md.lastTs || 0) : 0);
       let rts = Math.max(Date.now(), (md.rts || 0) + 1);
@@ -176,6 +179,7 @@ module.exports = async function handler(req, res) {
       if (!mine0.exists || mine0.data().status !== 'ok' || !theirs0.exists || theirs0.data().status !== 'ok' || b1.exists || b2.exists) return res.status(403).json({ error: 'Pesan tidak terkirim.' });
       const cid = crypto.randomBytes(8).toString('hex'), ts = Math.max(Date.now(), (md.lastTs || 0) + 1), nm = { id: cid, from: u, text, ts, ak: crypto.randomBytes(8).toString('hex'), rk: crypto.randomBytes(8).toString('hex') };
       await tref.collection('msgs').doc(cid).set(nm);
+      try { await tref.collection('msgs').doc(mid).set({ rrep: true }, { merge: true }); } catch (e) {}
       rts = Math.max(rts, ts);
       await tref.set({ last: text.slice(0, 80), lastTs: ts, lastFrom: u, rd: { [u]: readTs }, dv: { [u]: readTs }, rts }, { merge: true });
       const up = await db0.collection('profiles').doc(u).get();
@@ -302,14 +306,33 @@ module.exports = async function handler(req, res) {
     // ---------- grup ----------
     const grp = (gid) => db.collection('groups').doc(gid);
     async function loadGroup(gid) { const x = await grp(gid).get(); if (!x.exists) return null; const g = x.data(); return (g.members || []).includes(me) ? g : null; }
+    // Privasi undangan grup. Kontak bisa disimpan tanpa persetujuan, jadi tanpa ini siapa pun yang tahu nomor bisa memasukkan orang ke grup.
+    // Pilihan per akun: 'all' (bawaan), 'contacts' (hanya orang yang juga disimpan oleh dia), 'none'.
+    async function inviteOk(ids) {
+      if (!ids.length) return [];
+      const ps = await db.getAll(...ids.map((u) => prof(u))), ok = new Set();
+      await Promise.all(ids.map(async (u, i) => {
+        const m = (ps[i] && ps[i].exists && ps[i].data().ginv) || 'all';
+        if (m === 'all') { ok.add(u); return; }
+        if (m === 'contacts') { try { const d = await cl(u).doc(me).get(); if (d.exists && d.data().status === 'ok') ok.add(u); } catch (e) {} }
+      }));
+      return ids.filter((u) => ok.has(u));
+    }
     async function okContacts() { const cs = await cl(me).get(); const m = {}; cs.docs.forEach((d) => { if (d.data().status === 'ok') m[d.id] = d.data(); }); return m; }
     function label(c) { return clean(((c.first || '') + ' ' + (c.last || '')).trim() || c.name || '', 24); }
+    if (op === 'setginv') {
+      const v = ['all', 'contacts', 'none'].includes(b.v) ? b.v : 'all';
+      await prof(me).set({ ginv: v }, { merge: true });
+      return res.status(200).json({ ok: true, ginv: v });
+    }
     if (op === 'gcreate') {
-      if (hit('gc' + me, 5, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering bikin grup. Coba lagi nanti.');
+      if (hit('gc' + me, 5, 3600 * 1000) || await L.rateLimit('gc:' + me, 5, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering bikin grup. Coba lagi nanti.');
       const name = clean(b.name, 40); if (!name) return L.bad(res, 400, 'Isi nama grup dulu.');
       const oks = await okContacts();
-      const dv0 = await devUid(db), ms = [...new Set((Array.isArray(b.members) ? b.members : []).map(String))].filter((x) => x !== me && oks[x] && (me === dv0 || x !== dv0)).slice(0, MAX_GROUP - 1);
-      if (!ms.length) return L.bad(res, 400, 'Pilih minimal 1 teman. Developer tidak bisa dimasukkan ke grup.');
+      const dv0 = await devUid(db); let ms = [...new Set((Array.isArray(b.members) ? b.members : []).map(String))].filter((x) => x !== me && oks[x] && (me === dv0 || x !== dv0)).slice(0, MAX_GROUP - 1);
+      const ms0 = ms.length; ms = await inviteOk(ms);
+    if (ms0 && !ms.length) return L.bad(res, 403, 'Teman yang kamu pilih belum mengizinkan undangan grup.');
+    if (!ms.length) return L.bad(res, 400, 'Pilih minimal 1 teman. Developer tidak bisa dimasukkan ke grup.');
       const all = [me].concat(ms), profs = await db.getAll(...all.map((u) => prof(u))), names = {};
       all.forEach((u, i) => { const p = profs[i] && profs[i].exists ? profs[i].data() : {}; names[u] = clean(p.name, 24) || (oks[u] ? label(oks[u]) : '') || 'Anggota'; });
       const gid = 'g_' + crypto.randomBytes(5).toString('hex'), now = Date.now();
@@ -329,7 +352,7 @@ module.exports = async function handler(req, res) {
       const up = {}; let pv;
       if (b.desc !== undefined) up.desc = String(b.desc == null ? '' : b.desc).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/g, '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300);
       if (b.data !== undefined) {
-        if (hit('gep' + me, 8, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering ganti foto. Coba lagi nanti.');
+        if (hit('gep' + me, 8, 3600 * 1000) || await L.rateLimit('gep:' + me, 8, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering ganti foto. Coba lagi nanti.');
         const data = String(b.data || '');
         if (data && (data.length > PHOTO_MAX || !PHOTO_RE.test(data))) return L.bad(res, 400, 'Foto grup tidak valid atau terlalu besar.');
         pv = data ? Date.now() : 0;
@@ -351,7 +374,9 @@ module.exports = async function handler(req, res) {
       }
       if (g.owner !== me) return L.bad(res, 403, 'Hanya pembuat grup yang bisa menambah anggota.');
       const oks = await okContacts(), dv1 = await devUid(db);
-      const add = [...new Set((Array.isArray(b.members) ? b.members : []).map(String))].filter((x) => oks[x] && !g.members.includes(x) && (me === dv1 || x !== dv1)).slice(0, MAX_GROUP - g.members.length);
+      let add = [...new Set((Array.isArray(b.members) ? b.members : []).map(String))].filter((x) => oks[x] && !g.members.includes(x) && (me === dv1 || x !== dv1)).slice(0, MAX_GROUP - g.members.length);
+      const add0 = add.length; add = await inviteOk(add);
+      if (add0 && !add.length) return L.bad(res, 403, 'Teman itu belum mengizinkan undangan grup.');
       if (!add.length) return L.bad(res, 400, 'Tidak ada teman yang bisa ditambahkan (penuh atau sudah masuk).');
       const profs = await db.getAll(...add.map((u) => prof(u))), names = Object.assign({}, g.names);
       add.forEach((u, i) => { const p = profs[i] && profs[i].exists ? profs[i].data() : {}; names[u] = clean(p.name, 24) || label(oks[u]) || 'Anggota'; });
@@ -375,8 +400,8 @@ module.exports = async function handler(req, res) {
         const kind = MEDIA[b.kind] ? b.kind : '', mdata = kind ? String(b.data || '') : '';
         if (kind && (mdata.length > MEDIA[kind].max || !MEDIA[kind].re.test(mdata))) return L.bad(res, 400, kind === 'video' ? 'Videonya terlalu besar atau formatnya tidak didukung.' : 'Lampiran tidak valid atau terlalu besar.');
         if (!text && !kind) return L.bad(res, 400, 'Pesan kosong.');
-        if (hit('msg' + me, 20, 60 * 1000) || hit('msgd' + me, 1500, 24 * 3600 * 1000)) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
-        if (kind && (hit('media' + me, 12, 60 * 1000) || hit('mediad' + me, 150, 24 * 3600 * 1000))) return L.bad(res, 429, 'Terlalu banyak kirim lampiran. Tunggu sebentar.');
+        if (hit('msg' + me, 20, 60 * 1000) || (await L.rateLimit('msgd:' + me, 1500, 24 * 3600 * 1000))) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
+        if (kind && (hit('media' + me, 12, 60 * 1000) || (await L.rateLimit('mediad:' + me, 150, 24 * 3600 * 1000)))) return L.bad(res, 429, 'Terlalu banyak kirim lampiran. Tunggu sebentar.');
         const cid = /^[\w-]{6,40}$/.test(String(b.cid || '')) ? String(b.cid) : crypto.randomBytes(8).toString('hex');
         const ts = Math.max(Date.now(), (g.lastTs || 0) + 1), m = { id: cid, from: me, text, ts };
         if (kind) { m.kind = kind; m.ar = Math.min(4, Math.max(0.25, Number(b.ar) || 1)); if (kind === 'video' || kind === 'voice') m.dur = Math.min(60, Math.max(0, Number(b.dur) || 0)); if (kind === 'audio') m.dur = Math.min(7200, Math.max(0, Number(b.dur) || 0)); if (kind === 'audio' || kind === 'file') { m.name = clean(b.name, 80).replace(/[\\/:*?"<>|]/g, '_') || (kind === 'audio' ? 'audio' : 'berkas'); m.sz = Math.min(2000000, Math.max(0, Math.floor(Number(b.sz) || 0))); } }
@@ -416,7 +441,7 @@ module.exports = async function handler(req, res) {
     const SC = (u) => db.collection('statuses').doc(u);
     const DAYMS = 24 * 3600 * 1000;
     if (op === 'statpost') {
-      if (hit('st' + me, 20, DAYMS)) return L.bad(res, 429, 'Batas status hari ini sudah habis.');
+      if (await L.rateLimit('st:' + me, 20, DAYMS)) return L.bad(res, 429, 'Batas status hari ini sudah habis.');
       const kind = b.kind === 'image' ? 'image' : b.kind === 'video' ? 'video' : 'text', text = clean(b.text, 200);
       const bg = /^#[0-9a-f]{6}$/i.test(String(b.bg || '')) ? String(b.bg) : '#1b2d73';
       let data = '';
@@ -553,14 +578,14 @@ module.exports = async function handler(req, res) {
       } catch (e) { console.error('grup list', e && e.message); }
       return res.status(200).json({
         groups,
-        me: { mute: mine.mute || {}, number: mine.number, name: mine.name || '', about: mine.about || '', link: mine.link || '', pv: mine.pv || 0, vf: me === dvu ? 1 : 0, vg: vgm[me] || 0, vs: myv.st, vu: myv.until || 0 },
+        me: { mute: mine.mute || {}, ginv: mine.ginv || 'all', number: mine.number, name: mine.name || '', about: mine.about || '', link: mine.link || '', pv: mine.pv || 0, vf: me === dvu ? 1 : 0, vg: vgm[me] || 0, vs: myv.st, vu: myv.until || 0 },
         contacts: contacts.map((c) => ({ id: c.id, first: c.first || '', last: c.last || '', number: c.number || '', name: c.name || '', status: c.status, created: c.created || 0, lastMsg: lm[c.id] || null, pv: pvm[c.id] || 0, vf: c.id === dvu ? 1 : 0, vg: vgm[c.id] || 0 })),
         blocked: bs.docs.map((d) => ({ id: d.id, first: d.data().first || '', last: d.data().last || '', number: d.data().number || '' })),
       });
     }
 
     if (op === 'setphoto') {
-      if (hit('sp' + me, 6, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering ganti foto. Coba lagi nanti.');
+      if (hit('sp' + me, 6, 3600 * 1000) || await L.rateLimit('sp:' + me, 6, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering ganti foto. Coba lagi nanti.');
       const data = String(b.data || '');
       if (data && (data.length > PHOTO_MAX || !PHOTO_RE.test(data))) return L.bad(res, 400, 'Foto profil tidak valid atau terlalu besar.');
       const pv = data ? Date.now() : 0;
@@ -599,7 +624,7 @@ module.exports = async function handler(req, res) {
       const keys = await vapidKeys(db, w);
       if (op === 'pushkey') return res.status(200).json({ key: keys.publicKey });
       const sub = b.sub || {}, ep = String(sub.endpoint || b.endpoint || '');
-      if (!/^https:\/\/[^\s]{10,600}$/.test(ep)) return L.bad(res, 400, 'Langganan notifikasi tidak valid.');
+      if (!/^https:\/\/[^\s]{10,600}$/.test(ep) || !pushHostOk(ep)) return L.bad(res, 400, 'Langganan notifikasi tidak valid.');
       const hid = crypto.createHash('sha1').update(ep).digest('hex');
       const pcol = prof(me).collection('push');
       if (op === 'pushoff') { await pcol.doc(hid).delete(); return res.status(200).json({ ok: true }); }
@@ -736,8 +761,8 @@ module.exports = async function handler(req, res) {
       const kind = MEDIA[b.kind] ? b.kind : '', mdata = kind ? String(b.data || '') : '';
       if (kind && (mdata.length > MEDIA[kind].max || !MEDIA[kind].re.test(mdata))) return L.bad(res, 400, kind === 'video' ? 'Videonya terlalu besar atau formatnya tidak didukung.' : 'Lampiran tidak valid atau terlalu besar.');
       if (!text && !kind) return L.bad(res, 400, 'Pesan kosong.');
-      if (kind && (hit('media' + me, 12, 60 * 1000) || hit('mediad' + me, 150, 24 * 3600 * 1000))) return L.bad(res, 429, 'Terlalu banyak kirim lampiran. Tunggu sebentar.');
-      if (hit('msg' + me, 20, 60 * 1000) || hit('msgd' + me, 1500, 24 * 3600 * 1000)) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
+      if (kind && (hit('media' + me, 12, 60 * 1000) || (await L.rateLimit('mediad:' + me, 150, 24 * 3600 * 1000)))) return L.bad(res, 429, 'Terlalu banyak kirim lampiran. Tunggu sebentar.');
+      if (hit('msg' + me, 20, 60 * 1000) || (await L.rateLimit('msgd:' + me, 1500, 24 * 3600 * 1000))) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
       const cid = /^[\w-]{6,40}$/.test(String(b.cid || '')) ? String(b.cid) : crypto.randomBytes(8).toString('hex');
       const tref = db.collection('threads').doc(tid(me, id)), meta = await tref.get();
       const ts = Math.max(Date.now(), ((meta.exists && meta.data().lastTs) || 0) + 1), m = { id: cid, from: me, text, ts };

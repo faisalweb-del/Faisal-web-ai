@@ -152,6 +152,24 @@ async function rpc(name, args) {
   });
 }
 
+// Pembatas permintaan yang tersimpan di Firestore, jadi berlaku di semua instance Vercel (beda dengan Map di memori yang
+// reset tiap cold start). Mengembalikan true kalau sudah melewati batas. Kalau Firestore error, dibiarkan lewat (fail-open)
+// supaya aplikasi tidak mati. Opsional: di Firestore buat TTL policy untuk koleksi "ratelimit" pada field "exp" supaya dokumen lama terhapus otomatis.
+async function rateLimit(key, max, windowMs) {
+  try {
+    const db = admin().firestore();
+    const ref = db.collection('ratelimit').doc(String(key).replace(/[^\w.:-]/g, '_').slice(0, 200));
+    return await db.runTransaction(async (tx) => {
+      const now = Date.now(), s = await tx.get(ref);
+      let d = s.exists ? s.data() : null;
+      if (!d || now - d.t0 >= windowMs) d = { n: 0, t0: now };
+      d.n += 1; d.exp = new Date(d.t0 + windowMs * 2);
+      tx.set(ref, d);
+      return d.n > max;
+    });
+  } catch (e) { console.error('rateLimit', e && e.message); return false; }
+}
+
 function adminEmails() {
   return String(process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
 }
@@ -180,7 +198,8 @@ async function requireUser(req, res) {
   try {
     user = await getUser(req);
   } catch (e) {
-    bad(res, 500, 'Server login bermasalah: ' + e.message, { code: 'auth_server' });
+    console.error('auth_server', e && e.message); // detail lengkap hanya di Vercel Logs, tidak dikirim ke pengunjung
+    bad(res, 500, 'Server login bermasalah. Coba lagi sebentar.', { code: 'auth_server' });
     return null;
   }
   if (!user) {
@@ -190,4 +209,4 @@ async function requireUser(req, res) {
   return user;
 }
 
-module.exports = { enabled, webConfig, bad, getUser, rpc, wib, countWords, requireUser, isAdmin, admin, LIMITS, PLANS };
+module.exports = { rateLimit, enabled, webConfig, bad, getUser, rpc, wib, countWords, requireUser, isAdmin, admin, LIMITS, PLANS };

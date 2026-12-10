@@ -4,7 +4,7 @@ const L = require('./_lib.js');
 
 const MAX_CHATS = 40;
 const MAX_RECS = 150;
-const MAX_BYTES = 700 * 1024;
+const MAX_BYTES = 300 * 1024;
 
 function str(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
 function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }

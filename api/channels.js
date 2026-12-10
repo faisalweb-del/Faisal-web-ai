@@ -89,7 +89,7 @@ module.exports = async function handler(req, res) {
 
     // ---------- buat, ubah, hapus saluran ----------
     if (op === 'ccreate') {
-      if (hit('cc' + me, 5, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering. Coba lagi nanti.');
+      if (hit('cc' + me, 5, 3600 * 1000) || await L.rateLimit('cc:' + me, 5, 3600 * 1000)) return L.bad(res, 429, 'Terlalu sering. Coba lagi nanti.');
       const name = cleanName(b.name); if (!name) return L.bad(res, 400, 'Isi nama saluran dulu.');
       const desc = cleanML(b.desc, 300), cid = 'c_' + crypto.randomBytes(5).toString('hex'), now = Date.now();
       try {
@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
         const ask = !!b.ask;
         if (ask && !text) return L.bad(res, 400, 'Tulis pertanyaannya dulu.');
         if (!text && !kind && !poll) return L.bad(res, 400, 'Pesan kosong.');
-        if (hit('cp' + me, 20, 60 * 1000) || hit('cpd' + me, 300, 24 * 3600 * 1000)) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
+        if (hit('cp' + me, 20, 60 * 1000) || (await L.rateLimit('cpd:' + me, 300, 24 * 3600 * 1000))) return L.bad(res, 429, 'Kamu kirim terlalu cepat. Tunggu sebentar.');
         if (kind && hit('cpm' + me, 12, 60 * 1000)) return L.bad(res, 429, 'Terlalu banyak kirim lampiran. Tunggu sebentar.');
         const mid = MID.test(String(b.cid || '')) ? String(b.cid) : crypto.randomBytes(8).toString('hex');
         const ts = Math.max(Date.now(), (d.lastTs || 0) + 1), m = { id: mid, from: me, text, ts };

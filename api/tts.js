@@ -51,7 +51,8 @@ module.exports = async function handler(req, res) {
     if (!user) return;
     who = user.id;
   }
-  if (limited(who)) return L.bad(res, 429, 'Terlalu banyak permintaan suara. Tunggu sebentar.');
+  const tlim = user ? await L.rateLimit('tts:' + who, 40, 10 * 60 * 1000) : limited(who);
+  if (tlim) return L.bad(res, 429, 'Terlalu banyak permintaan suara. Tunggu sebentar.');
 
   let text = String((req.body && req.body.text) || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
   if (!text) return L.bad(res, 400, 'Teks kosong.');
