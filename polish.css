@@ -1,0 +1,119 @@
+/* polish.css (Desember 2026)
+   Tema yang lebih halus + animasi yang smooth. Dimuat SETELAH gaya utama di index.html, jadi menang kalau bentrok.
+   Semua animasi otomatis mati kalau HP diset "Kurangi gerakan" (prefers-reduced-motion).
+   Mau matikan semuanya sementara? Hapus baris <link rel="stylesheet" href="polish.css"> di index.html. */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.45, .64, 1);
+  --dur-1: 140ms; --dur-2: 240ms; --dur-3: 360ms;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 8px rgba(16, 24, 40, .06);
+  --shadow-2: 0 4px 10px rgba(16, 24, 40, .07), 0 14px 30px rgba(16, 24, 40, .11);
+  /* warna: tetap biru-indigo seperti sekarang, hanya dibuat lebih lembut supaya tidak melelahkan mata */
+  --bg: #F3F5FA; --surface: #FFFFFF; --surface-2: #EAEEF7; --line: #DDE3F0; --muted: #5B6680;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1119; --surface: #151B28; --surface-2: #1D2536; --line: #263049; --muted: #98A4BD;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .35); --shadow-2: 0 6px 22px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1119; --surface: #151B28; --surface-2: #1D2536; --line: #263049; --muted: #98A4BD;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35); --shadow-2: 0 6px 22px rgba(0, 0, 0, .45);
+}
+
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, a, [role="button"], label, summary { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+
+/* ---------- Skeleton shimmer (pengganti tulisan "Memuat...") ---------- */
+.sk { display: block; border-radius: 8px; background: var(--surface-2); }
+.sk-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.sk-av { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+.sk-col { flex: 1; min-width: 0; display: grid; gap: 9px; }
+.sk-l1 { height: 13px; width: 44%; }
+.sk-l2 { height: 11px; width: 76%; }
+.sk-row:nth-child(2n) .sk-l1 { width: 36%; }
+.sk-row:nth-child(3n) .sk-l2 { width: 62%; }
+.pm-ph.ld { background: var(--surface-2); opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pxShimmer { 0% { background-position: 220% 0; } 100% { background-position: -220% 0; } }
+  @keyframes pxSlideIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @keyframes pxFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes pxFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pxPop { 0% { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+  @keyframes pxMenu { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .sk, .pm-ph.ld {
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 9%, transparent) 50%, transparent 70%);
+    background-size: 250% 100%; background-repeat: no-repeat;
+    animation: pxShimmer 1.5s linear infinite;
+  }
+  .sk-row { animation: pxFadeUp .4s var(--ease-out) backwards; }
+
+  /* ---------- Perpindahan layar: masuk dari kanan, lembut ---------- */
+  .ctsheet:not([hidden]), .ptview:not([hidden]):not(.fx-shake) { animation: pxSlideIn var(--dur-3) var(--ease-out) backwards; }
+  .sheet:not([hidden]) { animation: pxFadeUp var(--dur-3) var(--ease-out) backwards; }
+  .hp-chat:not([hidden]), .hp-upd:not([hidden]), .hp-feat:not([hidden]), .hp-spot:not([hidden]) { animation: pxFadeUp .3s var(--ease-out) backwards; }
+  .home-menu:not([hidden]) { transform-origin: top right; animation: pxMenu .2s var(--ease-out) backwards; }
+  .ct-dlg:not([hidden]) form { animation: pxPop .32s var(--ease-spring) backwards; }
+  .lb:not([hidden]), .mview, .pro-ask, .stk-pop { animation: pxFade .22s var(--ease-out) backwards; }
+  .pro-ask .pro-card, .stk-pop .stk-sheet { animation: pxFadeUp .34s var(--ease-out) backwards; }
+
+  /* ---------- Tombol: terasa "hidup" saat ditekan ---------- */
+  .btn, .ct-btn, .icon-btn, .fab, button.ic, .back, .home-nav button, .rx, .fz-chip, .ctx-picker button, .rx-pick button {
+    transition: transform var(--dur-1) var(--ease-spring), background-color var(--dur-2) var(--ease-out),
+      border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), filter var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), opacity var(--dur-2);
+  }
+  .btn:active:not(:disabled), .ct-btn:active, .icon-btn:active, .fab:active, button.ic:active, .back:active, .home-nav button:active, .rx:active, .fz-chip:active,
+  .btn.pressed:not(:disabled), .ct-btn.pressed, .fab.pressed, button.ic.pressed, .home-nav button.pressed { transform: scale(.94); }
+  .btn-primary:not(:disabled), .ct-btn.pri { box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+
+  /* ---------- Kartu & baris: naik sedikit saat disentuh / di-hover ---------- */
+  .card, .fcard, .feat-card, .nt-card, .al-card, .qr-card, .pro-card, .ct-card, .fz-card {
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  }
+  .card:active, .fcard:active, .feat-card:active, .nt-card:active, .al-card:active, .ct-card:active, .fz-card:active { transform: scale(.985); }
+  .pmrow, .frow, .ct-item, .prow { transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+  .pmrow:active, .frow:active, .ct-item:active, .prow:active, .pmrow.pressed, .frow.pressed, .ct-item.pressed { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
+
+  /* ---------- Reaksi ---------- */
+  .react-chip.rx-pop { animation: pxPop .45s var(--ease-spring); transform-origin: center bottom; }
+  .ctx-picker.on .grid > button, .rx-pick button { animation: pxPop .32s var(--ease-spring) backwards; }
+  .ctx-picker.on .grid > button:nth-child(n+17) { animation: pxFade .3s var(--ease-out) .36s backwards; }
+.ctx-picker.on .grid > button:nth-child(1), .rx-pick button:nth-child(1) { animation-delay: 22ms; }
+.ctx-picker.on .grid > button:nth-child(2), .rx-pick button:nth-child(2) { animation-delay: 44ms; }
+.ctx-picker.on .grid > button:nth-child(3), .rx-pick button:nth-child(3) { animation-delay: 66ms; }
+.ctx-picker.on .grid > button:nth-child(4), .rx-pick button:nth-child(4) { animation-delay: 88ms; }
+.ctx-picker.on .grid > button:nth-child(5), .rx-pick button:nth-child(5) { animation-delay: 110ms; }
+.ctx-picker.on .grid > button:nth-child(6), .rx-pick button:nth-child(6) { animation-delay: 132ms; }
+.ctx-picker.on .grid > button:nth-child(7), .rx-pick button:nth-child(7) { animation-delay: 154ms; }
+.ctx-picker.on .grid > button:nth-child(8), .rx-pick button:nth-child(8) { animation-delay: 176ms; }
+.ctx-picker.on .grid > button:nth-child(9), .rx-pick button:nth-child(9) { animation-delay: 198ms; }
+.ctx-picker.on .grid > button:nth-child(10), .rx-pick button:nth-child(10) { animation-delay: 220ms; }
+.ctx-picker.on .grid > button:nth-child(11), .rx-pick button:nth-child(11) { animation-delay: 242ms; }
+.ctx-picker.on .grid > button:nth-child(12), .rx-pick button:nth-child(12) { animation-delay: 264ms; }
+.ctx-picker.on .grid > button:nth-child(13), .rx-pick button:nth-child(13) { animation-delay: 286ms; }
+.ctx-picker.on .grid > button:nth-child(14), .rx-pick button:nth-child(14) { animation-delay: 308ms; }
+.ctx-picker.on .grid > button:nth-child(15), .rx-pick button:nth-child(15) { animation-delay: 330ms; }
+.ctx-picker.on .grid > button:nth-child(16), .rx-pick button:nth-child(16) { animation-delay: 352ms; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+  .card:hover, .fcard:hover, .feat-card:hover, .nt-card:hover, .al-card:hover, .qr-card:hover, .ct-card:hover, .fz-card:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+  .pmrow:hover, .frow:hover, .ct-item:hover, .prow:hover { background-color: color-mix(in srgb, var(--fg) 5%, transparent); }
+  .ctx-picker button:hover, .rx-pick button:hover { transform: scale(1.22); }
+  .ctx-picker button:active, .rx-pick button:active { transform: scale(.9); }
+}
+
+/* kalau HP diset "kurangi gerakan": skeleton diam, tanpa animasi apa pun */
+@media (prefers-reduced-motion: reduce) {
+  .sk, .pm-ph.ld, .sk-row { animation: none !important; }
+}

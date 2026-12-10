@@ -1,0 +1,35 @@
+UPDATE DESEMBER 2026 (di atas versi 1.1)
+
+FILE YANG BERUBAH / BARU (timpa di GitHub, lalu Vercel deploy otomatis):
+- index.html          (back HP, reaksi satu-satu, skeleton, link polish.css, meta)
+- polish.css          (BARU, taruh di folder utama bersama index.html)
+- vercel.json         (header keamanan + CSP mode lapor)
+- api/_lib.js, api/chat.js, api/assist.js, api/tts.js, api/config.js, api/contacts.js
+
+1. TOMBOL BACK / GESTURE HP
+   Sebelumnya tidak ada penanganan back sama sekali, jadi satu kali back langsung keluar aplikasi.
+   Sekarang tiap layar yang terbuka (chat teman, grup, saluran, info, pengaturan, profil, galeri, akun, laci,
+   menu tahan-pesan, panggilan, tab selain Chat, dll) dihitung satu lapis. Back = tutup lapis paling atas.
+   Dari chat Faisal AI, back kembali ke halaman utama aplikasi. Di halaman utama, back pertama menampilkan
+   "Tekan sekali lagi untuk keluar", back kedua baru keluar. Tombol "‹ Kembali" di layar tetap jalan.
+   Kalau ada layar baru yang tidak ikut mundur, tambahkan satu baris di daftar LAYERS (cari "TOMBOL BACK HP" di index.html).
+
+2. TEMA & ANIMASI (polish.css)
+   Warna dilembutkan (tetap biru-indigo). Layar masuk dari kanan, tab fade-up, menu/dialog pop, tombol mengecil saat ditekan,
+   kartu naik saat di-hover, skeleton shimmer di daftar chat, Social spotlight, dan lampiran yang sedang dimuat.
+   Reaksi: emoji naik satu per satu (maks 4, jeda 170 ms) dan chip reaksi "pop"; picker emoji muncul bergantian.
+   Semua animasi mati otomatis kalau HP diset "Kurangi gerakan". Mau matikan semua: hapus baris <link ... polish.css> di index.html.
+
+3. KEAMANAN
+   - Pembatas laju pindah ke Firestore (tahan lintas instance Vercel): chat AI (per IP longgar + per akun ketat), saran balasan, suara,
+     dan batas harian pesan/lampiran/status/grup/ganti foto di contacts.js.
+   - /api/config?check=1 dan GET /api/chat tidak lagi terbuka. Isi env CHECK_KEY di Vercel, lalu buka
+     /api/config?check=1&key=ISI_CHECK_KEY untuk diagnostik.
+   - vercel.json: nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, HSTS, dan CSP dalam mode LAPOR SAJA
+     (Content-Security-Policy-Report-Only). Cek Console browser beberapa hari; kalau tidak ada pelanggaran yang bikin fitur rusak,
+     ganti nama header-nya jadi Content-Security-Policy.
+   - Opsional: Firestore > TTL policy, koleksi "ratelimit", field "exp", supaya dokumen limiter lama terhapus otomatis.
+
+4. CATATAN JUJUR
+   - Back HP diuji dengan simulasi riwayat browser (semua skenario lolos), BELUM di HP asli. Tolong coba di APK sebelum rilis.
+   - Pembayaran Pro masih manual (butuh akun payment gateway, belum dikerjakan).
