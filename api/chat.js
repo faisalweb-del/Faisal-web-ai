@@ -60,14 +60,14 @@ function clean(body) {
   return { turns: merged, image };
 }
 
-async function viaGemini(key, turns, image) {
+async function viaGemini(key, turns, image, system) {
   const contents = turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.content }] }));
   if (image) contents[contents.length - 1].parts.unshift({ inlineData: { mimeType: image.media_type, data: image.data } });
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(MODEL) + ':generateContent', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: PERSONA }] },
+      systemInstruction: { parts: [{ text: system || PERSONA }] },
       contents,
       generationConfig: { maxOutputTokens: MAX_TOKENS },
     }),
@@ -81,8 +81,8 @@ async function viaGemini(key, turns, image) {
   return { ok: true, text, blocked, truncated: cand.finishReason === 'MAX_TOKENS' };
 }
 
-async function viaOpenRouter(key, turns, image, referer) {
-  const messages = [{ role: 'system', content: PERSONA }].concat(turns.map((t) => ({ role: t.role, content: t.content })));
+async function viaOpenRouter(key, turns, image, referer, system) {
+  const messages = [{ role: 'system', content: system || PERSONA }].concat(turns.map((t) => ({ role: t.role, content: t.content })));
   if (image) {
     const last = messages[messages.length - 1];
     last.content = [
@@ -196,8 +196,9 @@ module.exports = async function handler(req, res) {
 };
 
 // Dipakai api/assist.js (fitur Faisal di dalam obrolan teman): satu kali tanya, tanpa foto.
-module.exports.ask = async function (turns, referer) {
+// system (opsional): aturan khusus tugas. Kalau kosong dipakai kepribadian Faisal lengkap.
+module.exports.ask = async function (turns, referer, system) {
   const orKey = process.env.OPENROUTER_API_KEY, key = process.env.GEMINI_API_KEY;
   if (!orKey && !key) return { ok: false, status: 500, data: { error: { message: 'Server AI belum diatur' } } };
-  return orKey ? viaOpenRouter(orKey, turns, null, referer) : viaGemini(key, turns, null);
+  return orKey ? viaOpenRouter(orKey, turns, null, referer, system) : viaGemini(key, turns, null, system);
 };
