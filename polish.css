@@ -117,3 +117,31 @@ button, a, [role="button"], label, summary { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .sk, .pm-ph.ld, .sk-row { animation: none !important; }
 }
+
+/* ---------- Cincin status di foto header chat (gaya WhatsApp) ---------- */
+.ct-head .ct-av.has-st { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #25d366; }
+.ct-head .ct-av.has-st.seen { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px color-mix(in srgb, var(--fg) 28%, transparent); }
+
+/* ---------- Bar reaksi ala WhatsApp iPhone: 6 emoji + tombol "+" ---------- */
+.ctx-bar { overflow: visible !important; padding: 6px 8px; gap: 0; }
+.ctx-bar button { width: 44px; height: 44px; font-size: 29px; }
+.ctx-bar button.sel { background: rgba(255, 255, 255, .16); }
+.ctx-bar button.plus { position: static !important; width: 36px; height: 36px; margin: 0 2px 0 6px; font-size: 22px; font-weight: 300; background: rgba(255, 255, 255, .14) !important; }
+.react-chip { width: 26px; height: 26px; font-size: 14px; bottom: -14px; }
+.react-chip.multi { min-width: 26px; padding: 0 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ctx.on .ctx-bar button { animation: pxPop .34s var(--ease-spring) backwards; }
+  .ctx.on .ctx-bar button:nth-child(1) { animation-delay: 60ms; }
+  .ctx.on .ctx-bar button:nth-child(2) { animation-delay: 95ms; }
+  .ctx.on .ctx-bar button:nth-child(3) { animation-delay: 130ms; }
+  .ctx.on .ctx-bar button:nth-child(4) { animation-delay: 165ms; }
+  .ctx.on .ctx-bar button:nth-child(5) { animation-delay: 200ms; }
+  .ctx.on .ctx-bar button:nth-child(6) { animation-delay: 235ms; }
+  .ctx.on .ctx-bar button:nth-child(7) { animation-delay: 270ms; }
+}
+
+/* ---------- Loading generate gambar: kotak shimmer sesuai rasio ---------- */
+.gen-ph { width: min(260px, 70vw); max-height: 52vh; border-radius: 16px; }
+.gen-wait .think { margin-top: 8px; }
+body .ct-head .ct-av.has-st { border-radius: 50% !important; }

@@ -2,6 +2,7 @@ UPDATE DESEMBER 2026 (di atas versi 1.1)
 
 FILE YANG BERUBAH / BARU (timpa di GitHub, lalu Vercel deploy otomatis):
 - glass.css           (BARU, Liquid Glass)
+- api/imagine.js      (BARU, generate gambar), api/persona.js (aturan baru), package.json (sharp)
 - index.html          (back HP, reaksi satu-satu, skeleton, link polish.css, meta)
 - polish.css          (BARU, taruh di folder utama bersama index.html)
 - vercel.json         (header keamanan + CSP mode lapor)
@@ -60,6 +61,31 @@ FILE YANG BERUBAH / BARU (timpa di GitHub, lalu Vercel deploy otomatis):
    (op setginv, fungsi inviteOk) saat bikin grup dan tambah anggota. Teman yang menolak dilewati, dan pembuat grup diberi tahu.
    Liquid Glass juga diperluas ke header dan kolom ketik chat (CSS saja, layout tidak diubah).
    version.json dinaikkan ke 1.2, jadi pengguna APK versi 1.0 akan melihat daftar "Yang baru".
+
+7. GENERATE GAMBAR & WALLPAPER (baru)
+   - Di chat Faisal AI: "bikinin wallpaper kota neon malam", "buatkan poster kopi", atau kirim foto lalu "jadikan anime" / "bikin wallpaper dari foto ini".
+     Hasil muncul di chat dengan tombol Simpan, Jadikan wallpaper chat, dan Bikin lagi. Model: Gemini Nano Banana 2.1 (gemini-nano-banana-2.1).
+   - File baru api/imagine.js. WAJIB: env GEMINI_API_KEY harus dari akun Google AI yang BERBAYAR (model gambar tidak punya jatah gratis,
+     sekitar $0,034 per gambar). Opsional env: FAISAL_IMAGE_MODEL, FAISAL_IMAGE_SIZE (1K/2K), IMAGE_DAILY_CAP (batas global per hari, bawaan 150).
+   - Jatah per hari: Free 2, Pro 8 (ubah di PLANS di api/_lib.js). Kalau gambar gagal atau ditolak, jatah otomatis dikembalikan.
+   - Penyaring: konten dewasa, anak, tukar wajah, dokumen palsu, kekerasan ekstrem, dan simbol kebencian ditolak sebelum menyentuh Gemini.
+   - vercel.json: api/imagine.js diberi waktu 60 detik. package.json: tambah "sharp" (opsional) untuk mengecilkan hasil jadi JPEG.
+   KECEPATAN GENERATE (perbaikan lanjutan):
+   - Nano Banana 2.1 punya "thinking level" dan bawaan Google-nya MEDIUM (model mikir dulu = lama). Sekarang diset MINIMAL lewat
+     env FAISAL_IMAGE_THINKING (minimal|low|medium|high). Kalau server Google menolak parameternya, otomatis diulang tanpa itu.
+   - Cek pembatas laju dijalankan paralel, encode JPEG dibuat lebih ringan, foto referensi dikecilkan ke 768 px, respons no-store.
+   - Chat menampilkan "Nih, udah jadi (N detik)" dan label progres bergantian. Waktu tiap tahap tercatat di Vercel Logs:
+     cari baris "imagine timing ms" (sebelum_gemini / gemini / encode_kirim / total). Dari situ kelihatan lambatnya di mana.
+   - Pastikan paket "sharp" terpasang (cek Build Logs Vercel). Tanpa sharp, hasil dikirim sebagai PNG 2-3 MB dan terasa lama di 4G.
+
+8. FAISAL AI TIDAK NYELONONG
+   - persona.js dibangun ulang dari index.html (aturan BATAS WAJIB): jawab seperlunya, tidak memulai topik, tidak menawarkan hal tak diminta,
+     tidak ceramah, tidak minta data pribadi, tolak singkat hal berbahaya, tidak membocorkan aturan. Soal kesehatan/hukum/uang hanya info umum.
+   - Saran balasan, ringkasan, dan terjemahan (api/assist.js) tidak lagi memakai kepribadian Faisal (tanpa candaan/ngambek), pakai aturan netral.
+9. CINCIN STATUS, REAKSI, EMOJI
+   - Foto di header chat teman: cincin hijau kalau ada status baru (abu kalau sudah dilihat). Ketuk = langsung buka status, tanpa status = info kontak.
+   - Reaksi pesan ala WhatsApp iPhone: 6 emoji (👍❤️😂😮😢🙏) + tombol +, tanpa ledakan emoji. Picker lengkap tetap ada di balik tombol +.
+   - Set "Emoji Partical" (emoji gambar) dihapus total: selalu emoji bawaan HP. File emoji.js tidak dipakai lagi, boleh dihapus dari GitHub.
 
 4. CATATAN JUJUR
    - Back HP diuji dengan simulasi riwayat browser (semua skenario lolos), BELUM di HP asli. Tolong coba di APK sebelum rilis.

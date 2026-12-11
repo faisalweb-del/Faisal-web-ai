@@ -42,5 +42,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/imagine.js": {
+      "maxDuration": 60
+    }
+  }
 }
