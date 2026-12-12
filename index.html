@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Partical Message</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Partical Message: chat dengan teman dan Faisal AI, kirim foto, video, dan pesan suara. Ada juga alat HD-kan foto dan slider sebelum/sesudah.">
@@ -16,7 +16,8 @@
 <link rel="apple-touch-icon" href="img/pm-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"></noscript>
 <style>
 /* Layout: header, then two columns on desktop. Left = judul, slot upload, tombol. Right = viewer sebelum/sesudah yang menempel saat scroll. Di bawahnya: contoh HD, promosi, AI, FAQ. */
 html { color-scheme: light; }
@@ -1493,6 +1494,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 </style>
 <link rel="stylesheet" href="polish.css?v=1">
 <link rel="stylesheet" href="glass.css?v=1">
+<link rel="stylesheet" href="settings.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="img/pm-512.png" alt="" width="132" height="132"><b>Partical Message</b></div>
@@ -1500,7 +1502,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#top" aria-label="Partical Message">
-      <img src="img/pm-192.png" width="38" height="38" alt="">
+      <img decoding="async" loading="lazy" src="img/pm-192.png" width="38" height="38" alt="">
       Partical Message
     </a>
     <nav class="nav" aria-label="Menu utama">
@@ -1541,7 +1543,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
               <div class="slot-head"><span class="step">1</span><h3>Foto sebelum</h3><button type="button" class="clear" data-clear hidden>Hapus</button></div>
               <input class="vh" id="f-before" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
               <div class="drop" role="button" tabindex="0" aria-label="Pasang foto sebelum. Buka galeri untuk memilih foto.">
-                <img class="thumb" alt="Pratinjau foto sebelum" hidden>
+                <img decoding="async" loading="lazy" class="thumb" alt="Pratinjau foto sebelum" hidden>
                 <div class="drop-body">
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
                   <strong>Pasang foto</strong><span>Ketuk untuk memilih dari galeri</span>
@@ -1553,7 +1555,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
               <div class="slot-head"><span class="step">2</span><h3>Foto sesudah</h3><button type="button" class="clear" data-clear hidden>Hapus</button></div>
               <input class="vh" id="f-after" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
               <div class="drop" role="button" tabindex="0" aria-label="Pasang foto sesudah. Buka galeri untuk memilih foto.">
-                <img class="thumb" alt="Pratinjau foto sesudah" hidden>
+                <img decoding="async" loading="lazy" class="thumb" alt="Pratinjau foto sesudah" hidden>
                 <div class="drop-body">
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
                   <strong>Pasang foto</strong><span>Ketuk untuk memilih dari galeri</span>
@@ -1581,8 +1583,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
           <span class="pill" id="mode-pill">Contoh</span>
         </div>
         <div class="cmp" id="cmp">
-          <img id="im-after" alt="Foto sesudah" draggable="false">
-          <div class="before-clip"><img id="im-before" alt="Foto sebelum" draggable="false"></div>
+          <img decoding="async" loading="lazy" id="im-after" alt="Foto sesudah" draggable="false">
+          <div class="before-clip"><img decoding="async" loading="lazy" id="im-before" alt="Foto sebelum" draggable="false"></div>
           <span class="zoom-pill" id="zoom-pill" hidden></span>
           <span class="chip chip-l">Sebelum</span>
           <span class="chip chip-r">Sesudah</span>
@@ -1672,13 +1674,13 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       <div class="g-pair">
         <figure class="shot">
           <button type="button" data-lb data-src="img/profil-before-after.webp" data-cap="Tampilan profil game sebelum dan sesudah di-HD-kan">
-            <img src="img/profil-before-after.webp" width="1600" height="900" loading="lazy" alt="Perbandingan tampilan profil game, kiri sebelum dan kanan sesudah HD">
+            <img decoding="async" src="img/profil-before-after.webp" width="1600" height="900" loading="lazy" alt="Perbandingan tampilan profil game, kiri sebelum dan kanan sesudah HD">
           </button>
           <figcaption><b>Profil game.</b> Teks, ikon, dan karakter terlihat lebih tajam.</figcaption>
         </figure>
         <figure class="shot">
           <button type="button" data-lb data-src="img/daun-before-after.webp" data-cap="Daun basah sebelum dan sesudah di-HD-kan">
-            <img src="img/daun-before-after.webp" width="844" height="1500" loading="lazy" alt="Perbandingan foto daun basah, kiri sebelum dan kanan sesudah HD">
+            <img decoding="async" src="img/daun-before-after.webp" width="844" height="1500" loading="lazy" alt="Perbandingan foto daun basah, kiri sebelum dan kanan sesudah HD">
           </button>
           <figcaption><b>Daun basah.</b> Tetesan air dan urat daun kembali jelas.</figcaption>
         </figure>
@@ -1686,19 +1688,19 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       <div class="g-hd">
         <figure class="shot">
           <button type="button" data-lb data-src="img/loading-hd.webp" data-cap="Layar loading pertandingan, hasil HD">
-            <img src="img/loading-hd.webp" width="844" height="1500" loading="lazy" alt="Layar loading pertandingan dengan dua kartu hero">
+            <img decoding="async" src="img/loading-hd.webp" width="844" height="1500" loading="lazy" alt="Layar loading pertandingan dengan dua kartu hero">
           </button>
           <figcaption>Layar loading</figcaption>
         </figure>
         <figure class="shot">
           <button type="button" data-lb data-src="img/lobi-hd.webp" data-cap="Lobi mode classic, hasil HD">
-            <img src="img/lobi-hd.webp" width="845" height="1500" loading="lazy" alt="Lobi mode classic dengan dua pemain">
+            <img decoding="async" src="img/lobi-hd.webp" width="845" height="1500" loading="lazy" alt="Lobi mode classic dengan dua pemain">
           </button>
           <figcaption>Lobi classic</figcaption>
         </figure>
         <figure class="shot">
           <button type="button" data-lb data-src="img/gameplay-hd.webp" data-cap="Adegan pertandingan, hasil HD">
-            <img src="img/gameplay-hd.webp" width="1000" height="1773" loading="lazy" alt="Adegan pertandingan dengan dua hero dan emote">
+            <img decoding="async" src="img/gameplay-hd.webp" width="1000" height="1773" loading="lazy" alt="Adegan pertandingan dengan dua hero dan emote">
           </button>
           <figcaption>Adegan main</figcaption>
         </figure>
@@ -2340,8 +2342,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   var KB = [
     { t: 'HD-kan foto', k: ['memperbagus', 'mempercantik', 'meningkatkan resolusi', 'menaikkan resolusi', 'upscale*', 'enhance*', 'hdkan', 'hd kan', 'menghd', 'jadi hd', 'memperjelas', 'mempertajam', 'bisa edit', 'edit foto', 'perbaiki foto', 'memperbaiki', 'bikin hd', 'buat hd', 'ubah ke hd', 'bisa hd'],
       a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hd-in fotonya" (boleh tambah 2x atau 4x). Faisal memakai upscaler AI di browser kamu. Pertama kali dipakai, HP mengunduh modelnya dulu. Upscaler ini memperjelas detail yang ada tanpa menggambar ulang, jadi wajah dan tulisan tetap sama. Untuk foto di atas sekitar 1,2 juta piksel, AI dilewati supaya HP tidak hang, dan dipakai cara perbesar plus tajamin biasa. Untuk mengubah gaya foto (anime, ganti latar, dan sejenisnya) atau bikin gambar baru, pakai fitur Generate gambar.' },
-    { t: 'Generate gambar dan wallpaper', k: ['generate', 'gambar', 'wallpaper', 'walpaper', 'bikin gambar', 'buat gambar', 'buatin', 'bikinin', 'poster', 'logo', 'ilustrasi', 'avatar', 'nano banana', 'ai image', 'ubah gaya', 'jadi anime'],
-      a: 'Bisa. Faisal bisa membuatkan gambar dan wallpaper sungguhan (model Nano Banana dari Google). Tinggal bilang di chat Faisal, misalnya "bikinin wallpaper kota neon malam" atau "buatkan poster kopi". Mau mengubah foto sendiri (jadi anime, ganti suasana, jadi wallpaper)? Kirim fotonya lewat tombol foto lalu bilang maunya apa. Hasilnya bisa disimpan atau langsung dipasang jadi wallpaper chat. Jatahnya terbatas per hari: Free sedikit, Pro lebih banyak (lihat menu Akun saya). Permintaan konten dewasa, wajah orang asli yang dipalsukan, dokumen palsu, dan kekerasan ekstrem tidak dibuatkan.' },
+    { t: 'Generate gambar dan wallpaper', k: ['generate', 'gambar', 'wallpaper', 'walpaper', 'bikin gambar', 'buat gambar', 'buatin', 'bikinin', 'poster', 'logo', 'ilustrasi', 'avatar', 'ai image', 'ubah gaya', 'jadi anime'],
+      a: 'Bisa. Faisal bisa membuatkan gambar dan wallpaper sungguhan (model gambar terbaru lewat OpenRouter). Tinggal bilang di chat Faisal, misalnya "bikinin wallpaper kota neon malam" atau "buatkan poster kopi". Mau mengubah foto sendiri (jadi anime, ganti suasana, jadi wallpaper)? Kirim fotonya lewat tombol foto lalu bilang maunya apa. Hasilnya bisa disimpan atau langsung dipasang jadi wallpaper chat. Jatahnya terbatas per hari: Free sedikit, Pro lebih banyak (lihat menu Akun saya). Permintaan konten dewasa, wajah orang asli yang dipalsukan, dokumen palsu, dan kekerasan ekstrem tidak dibuatkan.' },
     { t: 'Hapus background', k: ['hapus background', 'hapus latar', 'remove bg', 'removebg', 'background*', 'latar belakang', 'transparan*'],
       a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hapus background". Pertama kali dipakai, HP perlu mengunduh model penghapus background yang cukup besar, jadi butuh koneksi dan sabar sedikit.' },
     { t: 'Format foto yang didukung', k: ['format*', 'heic', 'jpeg', 'png', 'webp', 'jenis foto', 'ukuran foto'],
@@ -2620,6 +2622,214 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     cx.putImageData(id, 0, 0);
     return { blob: await toBlob(cv), w: w, h: h };
   }
+  /* ---------- HAPUS BACKGROUND di Web Worker ----------
+     Model tetap briaai/RMBG-1.4 (tidak diganti). Yang berubah hanya CARA menjalankannya:
+     - inferensi di worker, jadi halaman tidak terkunci dan chat/scroll tetap lancar;
+     - resize dan penempelan mask pakai OffscreenCanvas (native), bukan loop JavaScript di thread utama;
+     - WebGPU (kalau HP mendukung) dengan cadangan otomatis ke WASM; model dimuat sekali dan dipakai ulang;
+     - worker dimatikan setelah 4 menit tidak dipakai supaya memori bebas.
+     Kalau Worker/OffscreenCanvas tidak ada, otomatis memakai jalur lama (removeBgBlob). */
+  var BG_TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.0/+esm';
+  var BG_WASM_SIZE = 768, BG_GPU_SIZE = 1024, BG_MAX_SIDE = 1600, BG_IDLE_MS = 4 * 60 * 1000;
+  var bgEng = { w: null, jobs: {}, run: {}, seq: 0, idle: 0, local: null, persist: false };
+
+  /* Kode di bawah ini berjalan DI DALAM worker (dikirim sebagai teks lewat Blob). */
+  function bgWorkerMain() {
+    var T = null, model = null, backend = '', loading = null, curId = 0, cancelled = {};
+    function post(m) { self.postMessage(m); }
+    function h2f(h) {
+      var s = (h & 0x8000) >> 15, e = (h & 0x7C00) >> 10, f = h & 0x03FF;
+      if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+      if (e === 31) return f ? NaN : (s ? -Infinity : Infinity);
+      return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+    }
+    async function load(cfg) {
+      if (model) return;
+      if (loading) return loading;
+      loading = (async function () {
+        T = await import(cfg.tjs);
+        T.env.allowLocalModels = !!cfg.local; T.env.allowRemoteModels = !cfg.local;
+        if (cfg.local) T.env.localModelPath = cfg.localPath;
+        try { var wasm = T.env.backends.onnx.wasm; wasm.numThreads = (self.crossOriginIsolated ? Math.min(4, self.navigator.hardwareConcurrency || 2) : 1); wasm.proxy = false; } catch (e) {}
+        var id = cfg.local ? 'rmbg-1.4' : 'briaai/RMBG-1.4', files = {};
+        var cb = function (p) {
+          if (p && p.status === 'progress' && p.total) {
+            files[p.file] = [p.loaded, p.total];
+            var l = 0, t = 0; for (var k in files) { l += files[k][0]; t += files[k][1]; }
+            post({ type: 'progress', id: curId, stage: 'download', pct: Math.round(l / t * 100) });
+          }
+        };
+        var base = { config: { model_type: 'custom' }, progress_callback: cb };
+        if (cfg.gpu) {
+          try { model = await T.AutoModel.from_pretrained(id, Object.assign({ device: 'webgpu', dtype: 'fp16' }, base)); backend = 'webgpu'; }
+          catch (e) { model = null; post({ type: 'gpufail', msg: String((e && e.message) || e).slice(0, 200) }); }
+        }
+        if (!model) {
+          post({ type: 'progress', id: curId, stage: 'load' });
+          try { model = await T.AutoModel.from_pretrained(id, Object.assign({ dtype: 'q8' }, base)); }
+          catch (e) { model = await T.AutoModel.from_pretrained(id, base); }
+          backend = 'wasm';
+        }
+      })();
+      try { await loading; } finally { loading = null; }
+    }
+    async function infer(bitmap, size) {
+      var S = size, n = S * S, w = bitmap.width, h = bitmap.height;
+      var c1 = new OffscreenCanvas(S, S), x1 = c1.getContext('2d', { willReadFrequently: true });
+      x1.imageSmoothingQuality = 'high'; x1.drawImage(bitmap, 0, 0, S, S);
+      var px = x1.getImageData(0, 0, S, S).data, f = new Float32Array(3 * n);
+      for (var i = 0; i < n; i++) { f[i] = px[i * 4] / 255 - 0.5; f[n + i] = px[i * 4 + 1] / 255 - 0.5; f[2 * n + i] = px[i * 4 + 2] / 255 - 0.5; }
+      var out = await model({ input: new T.Tensor('float32', f, [1, 3, S, S]) });
+      var t = out.output, m = t.data, half = t.type === 'float16' || (m && m.BYTES_PER_ELEMENT === 2 && !(m instanceof Float32Array) && !(m instanceof Float64Array) && m.constructor.name !== 'Float16Array');
+      var mc = new OffscreenCanvas(S, S), mx = mc.getContext('2d'), mi = mx.createImageData(S, S), d = mi.data, mn = 1e9, mxv = -1e9, bad = 0;
+      for (var j = 0; j < n; j++) {
+        var v = half ? h2f(m[j]) : m[j];
+        if (v !== v) { bad++; v = 0; }
+        if (v < mn) mn = v; if (v > mxv) mxv = v;
+        v = Math.round(v * 255); d[j * 4 + 3] = v < 0 ? 0 : (v > 255 ? 255 : v);
+      }
+      if (bad > 0 || mxv <= 0.004) throw new Error('mask tidak valid');
+      mx.putImageData(mi, 0, 0);
+      var oc = new OffscreenCanvas(w, h), ox = oc.getContext('2d');
+      ox.drawImage(bitmap, 0, 0, w, h);
+      ox.globalCompositeOperation = 'destination-in'; ox.imageSmoothingQuality = 'high';
+      ox.drawImage(mc, 0, 0, w, h);
+      return oc.convertToBlob({ type: 'image/png' });
+    }
+    self.onmessage = async function (e) {
+      var m = e.data;
+      if (m.type === 'cancel') { cancelled[m.id] = 1; return; }
+      if (m.type !== 'run') return;
+      curId = m.id; var t0 = Date.now();
+      try {
+        post({ type: 'progress', id: m.id, stage: 'start' });
+        await load(m.cfg);
+        if (cancelled[m.id]) { m.bitmap.close(); post({ type: 'cancelled', id: m.id }); return; }
+        post({ type: 'progress', id: m.id, stage: 'run', backend: backend });
+        var blob;
+        try { blob = await infer(m.bitmap, backend === 'webgpu' ? m.cfg.gpuSize : m.cfg.wasmSize); }
+        catch (e1) {
+          if (backend !== 'webgpu') throw e1;
+          // WebGPU jalan tapi hasilnya salah/gagal: ingat, pindah ke WASM, ulangi sekali
+          post({ type: 'gpufail', msg: String((e1 && e1.message) || e1).slice(0, 200) });
+          model = null; m.cfg.gpu = false; await load(m.cfg);
+          post({ type: 'progress', id: m.id, stage: 'run', backend: backend });
+          blob = await infer(m.bitmap, m.cfg.wasmSize);
+        }
+        post({ type: 'done', id: m.id, blob: blob, w: m.bitmap.width, h: m.bitmap.height, backend: backend, ms: Date.now() - t0 });
+        m.bitmap.close();
+      } catch (err) {
+        try { m.bitmap.close(); } catch (e2) {}
+        post({ type: 'error', id: m.id, msg: String((err && err.message) || err).slice(0, 240) });
+      }
+    };
+  }
+
+  function bgSupported() { return typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap === 'function'; }
+  function bgKill() {
+    clearTimeout(bgEng.idle); bgEng.idle = 0;
+    if (bgEng.w) { try { bgEng.w.terminate(); } catch (e) {} bgEng.w = null; }
+  }
+  function bgFailAll(msg, noWorker) {
+    var runs = bgEng.run; bgEng.run = {};
+    for (var id in runs) { var er = new Error(msg); er.noWorker = !!noWorker; runs[id].reject(er); }
+  }
+  function bgGet() {
+    if (bgEng.w) return bgEng.w;
+    var src = '(' + bgWorkerMain.toString() + ')();';
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.type === 'gpufail') { lsSet('fz-bg-gpu-bad', 1); return; }
+      var r = bgEng.run[m.id]; if (!r) return;
+      if (m.type === 'progress') { r.onP(m); return; }
+      delete bgEng.run[m.id];
+      if (m.type === 'done') r.resolve(m);
+      else if (m.type === 'cancelled') { var ce = new Error('dibatalkan'); ce.cancelled = true; r.reject(ce); }
+      else r.reject(new Error(m.msg || 'gagal'));
+    };
+    w.onerror = function (e) { bgKill(); bgFailAll((e && e.message) || 'worker error', true); };
+    bgEng.w = w; return w;
+  }
+  async function bgCfg() {
+    var gpu = false;
+    try { gpu = !!(navigator.gpu && lsGet('fz-bg-gpu-bad', 0) !== 1 && await navigator.gpu.requestAdapter()); } catch (e) { gpu = false; }
+    if (bgEng.local === null) {
+      bgEng.local = false;
+      try { var r = await fetch('/models/rmbg-1.4/onnx/model_quantized.onnx', { method: 'HEAD', cache: 'no-store' }); bgEng.local = r.ok; } catch (e) {}
+    }
+    if (!bgEng.persist) { bgEng.persist = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
+    return { tjs: BG_TJS, gpu: gpu, gpuSize: BG_GPU_SIZE, wasmSize: BG_WASM_SIZE, local: bgEng.local, localPath: '/models/' };
+  }
+  // Jalankan penghapus background di worker. onP({stage, pct, backend}) dipanggil untuk status. job.cancel() membatalkan.
+  async function bgRun(file, onP, job) {
+    if (!bgSupported()) { var ne = new Error('worker tidak didukung'); ne.noWorker = true; throw ne; }
+    var b0 = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, BG_MAX_SIDE / Math.max(b0.width, b0.height)), bmp = b0;
+    if (k < 1) { bmp = await createImageBitmap(b0, { resizeWidth: Math.round(b0.width * k), resizeHeight: Math.round(b0.height * k), resizeQuality: 'high' }); b0.close(); }
+    var cfg = await bgCfg(), id = ++bgEng.seq, w = bgGet();
+    clearTimeout(bgEng.idle);
+    return new Promise(function (resolve, reject) {
+      bgEng.run[id] = { resolve: resolve, reject: reject, onP: onP || function () {} };
+      if (job) job.cancel = function () { try { w.postMessage({ type: 'cancel', id: id }); } catch (e) {} delete bgEng.run[id]; var ce = new Error('dibatalkan'); ce.cancelled = true; reject(ce); };
+      try { w.postMessage({ type: 'run', id: id, bitmap: bmp, cfg: cfg }, [bmp]); }
+      catch (e) { delete bgEng.run[id]; var pe = new Error('worker menolak data'); pe.noWorker = true; reject(pe); }
+    }).then(function (m) {
+      bgEng.idle = setTimeout(bgKill, BG_IDLE_MS);
+      return { blob: m.blob, w: m.w, h: m.h, backend: m.backend, ms: m.ms };
+    }, function (e) { bgEng.idle = setTimeout(bgKill, BG_IDLE_MS); throw e; });
+  }
+  // Worker dulu; kalau tidak bisa jalan (browser lama, dll) pakai jalur lama di thread utama.
+  async function bgRunSafe(file, onP, job) {
+    try { return await bgRun(file, function (m) { onP(bgStatus(m)); }, job); }
+    catch (e) {
+      if (e && e.cancelled) throw e;
+      if (e && e.noWorker) { console.error('bg worker tidak bisa, pakai jalur lama', e && e.message); return removeBgBlob(file, function (t) { onP(t); }); }
+      throw e;
+    }
+  }
+  function bgStatus(m) {
+    if (m.stage === 'download') return 'Mengunduh model (sekali saja)… ' + (m.pct || 0) + '%';
+    if (m.stage === 'load') return 'Menyiapkan model di memori…';
+    if (m.stage === 'run') return 'Memotong objeknya' + (m.backend === 'webgpu' ? ' (pakai GPU)' : '') + '…';
+    return 'Menyiapkan…';
+  }
+  /* Job latar belakang untuk hapus background (tanpa HD). Halaman tidak dikunci; hasil dikirim ke chat Faisal AI. */
+  async function startBgJob(file) {
+    var key = (file.name || 'foto') + ':' + file.size + ':' + (file.lastModified || 0);
+    if (bgEng.jobs[key]) { toast('Foto ini masih diproses, tunggu sebentar ya', 2200); return; }
+    var job = bgEng.jobs[key] = { t0: Date.now(), cancel: null, canceled: false };
+    var work = document.createElement('div'); work.className = 'msg bot typing bg-job';
+    var mg = document.createElement('span'); mg.className = 'magic working'; var wi = document.createElement('img'); wi.alt = ''; mg.appendChild(wi);
+    var u0 = URL.createObjectURL(file); wi.src = u0; work.appendChild(mg);
+    var lab = document.createElement('div'); lab.className = 'think'; lab.innerHTML = '<img src="img/faisal-192.jpg" alt=""><span>Faisal lagi nyulap fotomu<span class="dots"><span></span><span></span><span></span></span></span>';
+    var bar = document.createElement('div'); bar.className = 'bg-bar'; var fill = document.createElement('i'); bar.appendChild(fill);
+    var pr = document.createElement('div'); pr.className = 'prog'; pr.textContent = 'Menyiapkan…';
+    var cx = document.createElement('button'); cx.type = 'button'; cx.className = 'bg-cancel'; cx.textContent = 'Batal';
+    cx.addEventListener('click', function () { job.canceled = true; if (job.cancel) job.cancel(); });
+    work.appendChild(lab); work.appendChild(bar); work.appendChild(pr); work.appendChild(cx); logEl.appendChild(work); scrollLog();
+    var txt = 'Menyiapkan…', tick = setInterval(function () { pr.textContent = txt + ' (' + Math.round((Date.now() - job.t0) / 1000) + ' dtk)'; }, 1000);
+    var onP = function (t) {
+      txt = t; var m = /(\d+)%/.exec(t); fill.style.width = (m ? m[1] : 100) + '%'; bar.classList.toggle('ind', !m);
+      pr.textContent = txt + ' (' + Math.round((Date.now() - job.t0) / 1000) + ' dtk)';
+    };
+    try {
+      var rb = await bgRunSafe(file, onP, job);
+      clearInterval(tick); work.remove();
+      var secs = Math.max(1, Math.round((Date.now() - job.t0) / 1000));
+      addResult(rb.blob, 'Beres, nih hasilnya 😘 Background-nya udah kuhapus, hasilnya PNG transparan. (' + secs + ' detik)', { alt: 'Hasil dari Faisal', cut: true, name: 'faisal-tanpa-background.png' });
+      turns.push({ role: 'assistant', content: '[Faisal sudah menghapus background foto itu. Hasilnya PNG transparan.]' });
+      try { renderPm(); } catch (e) {}
+      if (chatEl.hidden || !homeEl.hidden || !view.hidden) toast('Hapus background selesai. Hasilnya ada di chat Faisal AI.', 4200);
+    } catch (e) {
+      clearInterval(tick); work.remove();
+      if (e && e.cancelled) say2('Oke, dibatalin.');
+      else {
+        console.error(e);
+        say2('Waduh, penghapus background-nya gagal jalan di sini 😒 Biasanya karena koneksi atau memori HP. Coba lagi sebentar, atau pakai remove.bg.', { href: 'https://www.remove.bg', label: 'Buka remove.bg' });
+      }
+    }
+    URL.revokeObjectURL(u0); delete bgEng.jobs[key];
+  }
   async function saveBlob(blob, name) {
     var dl = null;
     try { dl = dlP ? await dlP : null; } catch (e) { dl = null; }
@@ -2674,7 +2884,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     turns.push({ role: 'assistant', content: 'Fotonya udah masuk. Mau aku HD-in atau hapus background-nya?' });
     recBot('Fotonya udah masuk. Mau aku HD-in atau hapus background-nya? Tinggal bilang aja 🫰');
   }
-  /* ---------- GENERATE GAMBAR & WALLPAPER (Nano Banana lewat /api/imagine) ---------- */
+  /* ---------- GENERATE GAMBAR & WALLPAPER (OpenRouter lewat /api/imagine) ---------- */
   var GEN_NOUN = '(?:wallpaper|walpaper|wallpapper|wp|gambar|foto|poster|logo|ilustrasi|avatar|banner|stiker|sticker|lukisan|sketsa|pp|cover|thumbnail|desain|artwork|lockscreen|lock screen|homescreen|background hp|latar hp)';
   var GEN_MAKE = new RegExp('\\b(?:buat|bikin|generate|generat|create|desain|render|lukis|jadikan|jadiin|ubah|edit)(?:in|kan|lah|i)?\\s+(?:(?:aku|gue|gw|saya|dong|donk|tolong|sebuah|satu|1|yang|dengan|untuk|buat|dari|jadi)\\s+){0,3}' + GEN_NOUN + '\\b');
   var GEN_STYLE = /\b(?:ubah|jadikan|jadiin|ganti|edit|bikin|buat|bikinin|buatin)\w*\b.{0,40}\b(?:anime|kartun|3d|ghibli|pixar|lukisan|sketsa|cyberpunk|sinematik|pixel art|vintage|neon|warna rambut|realistis|wallpaper)\b/;
@@ -2753,6 +2963,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       return;
     }
     if (!(await consumePhoto())) return;
+    if (it.bg && !it.hd) { startBgJob(file); return; }
     setBusy(true);
     var work = document.createElement('div'); work.className = 'msg bot typing';
     var mg = document.createElement('span'); mg.className = 'magic working'; var wi = document.createElement('img'); wi.alt = ''; mg.appendChild(wi);
@@ -2782,7 +2993,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
         }
       }
       if (it.bg) {
-        var rb = await removeBgBlob(cur, function (t) { pr.textContent = t; });
+        var rb = await bgRunSafe(cur, function (t) { pr.textContent = t; }, null);
         cur = rb.blob; last = { kind: 'bg', r: rb };
         note.push('Background-nya udah kuhapus, hasilnya PNG transparan.');
       }
@@ -3891,7 +4102,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function buildBar(el) {
     var r = el._m ? { react: (el._m.react && el._m.react.me) || '' } : (el._rec || {});
     ctxBar.replaceChildren();
-    ['👍', '❤️', '😂', '😮', '😢', '🙏'].forEach(function (em) {
+    QUICK.forEach(function (em) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = em; b.setAttribute('aria-label', 'Reaksi ' + em);
       if (r.react === em) b.className = 'sel';
       b.addEventListener('click', function (e) { e.stopPropagation(); closeMsgMenu(function () { setReact(el, em); }); });
@@ -4337,7 +4548,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     paintPm(node);
     node.classList.toggle('jumbo', !!(m.text && !m.kind && !m.deleted && /^(?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\s*){1,3}$/u.test(m.text.trim())));
     if (!node._eaB) { node._eaB = 1; node.addEventListener('click', function () { if (node.classList.contains('jumbo') && !(node._m && node._m.fx)) emoAnim(node); }); }
-    if (!node._dbl) { node._dbl = 1; node.addEventListener('dblclick', function (e) { if (!node._m || node._m.deleted || ct.editing) return; e.preventDefault(); var r0 = node.getBoundingClientRect(); fxBurst(r0.left + r0.width / 2, r0.top + r0.height / 2, ['❤️', '💖'], 9, { up: 1 }); if (!(node._m.react && node._m.react.me === '❤️')) setReact(node, '❤️'); }); }
+    if (!node._dbl) { node._dbl = 1; node.addEventListener('dblclick', function (e) { if (!node._m || node._m.deleted || ct.editing) return; e.preventDefault(); var r0 = node.getBoundingClientRect(); fxBurst(r0.left + r0.width / 2, r0.top + r0.height / 2, ['❤️'], 4, { up: 1 }); if (!(node._m.react && node._m.react.me === '❤️')) setReact(node, '❤️'); }); }
     node.className = node.className.replace(/\bfx-\w+/g, '').replace(/\s+/g, ' ').trim(); if (m.fx && !m.deleted && !m.kind) { node.classList.add('fx-' + m.fx); if (!node._fxb) { node._fxb = 1; node.addEventListener('click', function () { if (window.getSelection && String(window.getSelection())) return; if (node._m && node._m.fx) fxPlay(node, node._m.fx); }); } }
   }
   function addPm(m, sending) {
@@ -5161,7 +5372,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   /* yang baru */
   var WN = [['💬', 'Tampilan baru ala Telegram, WhatsApp, dan Instagram'], ['✨', 'Efek pesan: tahan tombol kirim'], ['🔥', 'Kisah obrolan: statistik persahabatan di ⓘ'], ['*b*', 'Format teks: *tebal* _miring_ ~coret~ `kode`'], ['⚡', 'Balasan cepat di kolom ketik'], ['📁', 'Folder chat dan Catatan saya di menu ⋮'], ['🔒', 'Kunci aplikasi dengan PIN'], ['🌗', 'Tema aplikasi terang, gelap, atau otomatis'], ['⭐', 'Pro: pesan terjadwal, warna, font, wallpaper bergerak, ekspor chat']];
   function whatsNew() {
-    fzCard('🎉 Yang baru di 1.1', function (cd, o) {
+    fzCard('🎉 Yang baru', function (cd, o) {
       var ul = el('div', 'wn-list'); WN.forEach(function (w) { var r = el('div', 'wn-row'); r.appendChild(el('b', '', w[0])); r.appendChild(el('span', '', w[1])); ul.appendChild(r); }); cd.appendChild(ul);
       var ok = el('button', 'ct-btn pri', 'Mantap'); ok.type = 'button'; ok.style.marginTop = '12px'; ok.addEventListener('click', function () { o.remove(); }); cd.appendChild(ok);
     }, chatEl); lsSet('fz-wn', '1.1');
@@ -5765,59 +5976,237 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     var r = el('div', 'set-row'), d = el('div'); d.appendChild(el('b', '', title)); d.appendChild(document.createTextNode(desc));
     var x = el('button', 'ct-btn pri', label); x.type = 'button'; x.addEventListener('click', fn); r.appendChild(d); r.appendChild(x); b.appendChild(r);
   }
-  function openSettings() {
-    var b = setS.querySelector('.set-body'); b.replaceChildren();
-    b.appendChild(pushCard());
-    setRow(b, 'Suara Faisal', 'Pilih suara dan atur balasan otomatis lewat VN.', 'Atur', function () { setS.hidden = true; hideHome(); $('#btn-voice').click(); });
-    setRow(b, 'Tema aplikasi', 'Sekarang: ' + ({ '0': 'Gelap', '1': 'Terang', '2': 'Otomatis (ikut HP)' })[ltMode()] + '. Berlaku di seluruh aplikasi.', 'Ganti', function () { try { localStorage.setItem('fz-lt', ({ '0': '1', '1': '2', '2': '0' })[ltMode()]); } catch (e) {} uiPrefs(); openSettings(); });
-    (function () {
-      var allowed = glassAllowed(), on = glassOn();
-      var desc = allowed
-        ? 'Bar bawah melayang berbahan kaca dengan lensa yang meluncur, plus menu dan tombol transparan. Sekarang: ' + (on ? 'Aktif' : 'Mati') + (GL.ok ? ' (otomatis di Android ' + GL.ver + ').' : ' (mode penguji developer, HP ini bukan Android 16).')
-        : 'Butuh Android 16 atau lebih baru' + (GL.ver ? ' (HP ini Android ' + GL.ver + ').' : ' (versi Android HP ini tidak terdeteksi).');
-      setRow(b, 'Liquid Glass', desc, allowed ? (on ? 'Matikan' : 'Aktifkan') : 'Info', function () {
-        if (!glassAllowed()) { toast('Liquid Glass butuh Android 16 atau lebih baru.', 2600); return; }
-        lsSet('fz-glass', on ? 'off' : 'on'); glassSync(); openSettings();
+  /* ================= PENGATURAN (gaya aplikasi chat profesional) =================
+     Halaman utama: pencarian + 8 kategori. Ketuk kategori = submenu. ON/OFF pakai toggle, pilihan pakai daftar.
+     Semua pengaturan lama dipertahankan: kunci penyimpanan (fz-*) dan fungsi yang dipanggil SAMA PERSIS, jadi preferensi pengguna tidak ter-reset. */
+  var ST_IC = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    bell: '<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2z"/><path d="M10 21h4"/>',
+    palette: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+    storage: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+    access: '<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8l7 1.5L19 8M12 9.5V14M8.5 21l3.5-7 3.5 7"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+  };
+  function stSvg(k, size) { return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ST_IC[k] + '</svg>'; }
+  var setSub = el('div', 'ctsheet'); setSub.hidden = true; setSub.style.zIndex = 92;
+  setSub.innerHTML = '<div class="ct-head"><button type="button" class="back">‹ Kembali</button><strong></strong><span style="width:40px"></span></div><div class="set-body st-body"></div>';
+  chatEl.appendChild(setSub);
+  setSub.querySelector('.back').addEventListener('click', function () { setSub.hidden = true; stCur.kind = 'home'; stRefresh(); });
+  try { new MutationObserver(function () { if (setS.hidden) setSub.hidden = true; }).observe(setS, { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}
+  var stCur = { kind: 'home', cat: null, q: '' };
+
+  function stOptMap(m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }); }
+  function stPicker(it, done) {
+    var P = it.pick, cur = P.get(), o = el('div', 'st-pick'), sh = el('div', 'st-sheet'); o.appendChild(sh);
+    sh.appendChild(el('h4', '', P.title || it.t)); if (P.hint) sh.appendChild(el('p', '', P.hint));
+    P.opts.forEach(function (op) {
+      var b = el('button', 'st-opt' + (op[0] === cur ? ' on' : '')); b.type = 'button'; b.appendChild(el('i', 'st-rd')); b.appendChild(el('span', '', op[1]));
+      if (op[2]) b.appendChild(el('em', '', 'PRO'));
+      b.addEventListener('click', function () {
+        o.remove();
+        if (op[2] && !proOn()) { proAsk(P.title || it.t); return; }
+        Promise.resolve(P.set(op[0])).then(function (ok) { if (ok !== false) done(); });
       });
-    })();
-    if (ctOn() && ct.me) {
-      var gvN = { all: 'Semua orang yang menyimpan kontakmu', contacts: 'Hanya orang yang juga kamu simpan', none: 'Tidak ada' }, gv0 = ct.me.ginv || 'all';
-      setRow(b, 'Undangan grup', 'Siapa yang boleh memasukkanmu ke grup. Sekarang: ' + gvN[gv0] + '.', 'Ubah', async function () {
-        var nx = gv0 === 'all' ? 'contacts' : (gv0 === 'contacts' ? 'none' : 'all');
-        try { await capi({ op: 'setginv', v: nx }); ct.me.ginv = nx; toast('Undangan grup: ' + gvN[nx], 2400); openSettings(); } catch (e) { toast(netMsg(e), 2400); }
-      });
-    }
-    setRow(b, 'Wallpaper chat', wpHas() ? 'Wallpaper kustom aktif. Hanya terlihat di HP ini.' : 'Pakai foto dari galerimu sebagai latar chat. Hanya terlihat di HP ini, tidak dilihat orang lain.', wpHas() ? 'Ganti' : 'Pilih', function () { wpPick(); });
-    if (wpHas()) setRow(b, 'Hapus wallpaper', 'Kembali ke latar bawaan.', 'Hapus', function () { wpClear(); openSettings(); });
-    b.appendChild(el('div', 'set-sec', '⭐ Tampilan Pro'));
-    setRow(b, 'Tema Pro', 'Sekarang: ' + ({ n: 'Standar', aurora: 'Aurora', senja: 'Senja', galaksi: 'Galaksi', neon: 'Neon' })[thGet()] + (proOn() ? '.' : ' (khusus Pro 🔒).'), proOn() ? 'Ganti' : 'Lihat', function () { if (!proOn()) { proAsk('Tema warna eksklusif'); return; } var o = ['n', 'aurora', 'senja', 'galaksi', 'neon'], nx = o[(o.indexOf(thGet()) + 1) % 5]; try { localStorage.setItem('fz-th', nx); } catch (e) {} uiPrefs(); openSettings(); });
-    function proCyc(k, list, cb) { return function () { if (!proOn()) { proAsk(k); return; } var cur = proKey(cb.key), nx = list[(list.indexOf(cur) + 1) % list.length]; try { localStorage.setItem(cb.key, nx); } catch (e) {} uiPrefs(); openSettings(); }; }
-    var bcN = { n: 'Standar', ungu: 'Ungu', merah: 'Merah', hijau: 'Hijau', oranye: 'Oranye', pink: 'Pink', teal: 'Teal' }, fnN = { n: 'Standar', serif: 'Serif', mono: 'Mono', tulis: 'Tulisan tangan', bulat: 'Bulat' }, wxN = { n: 'Polos', aurora: 'Aurora bergerak', bintang: 'Langit bintang', senja: 'Senja', hujan: 'Hujan' };
-    setRow(b, 'Warna gelembung Pro', 'Sekarang: ' + bcN[proKey('fz-bc')] + (proOn() ? '.' : ' (khusus Pro 🔒).'), proOn() ? 'Ganti' : 'Lihat', proCyc('Warna gelembung chat', BCS, { key: 'fz-bc' }));
-    setRow(b, 'Font chat Pro', 'Sekarang: ' + fnN[proKey('fz-fn')] + (proOn() ? '.' : ' (khusus Pro 🔒).'), proOn() ? 'Ganti' : 'Lihat', proCyc('Font chat', FNS, { key: 'fz-fn' }));
-    setRow(b, 'Wallpaper bergerak Pro', 'Sekarang: ' + wxN[proKey('fz-wpx')] + (proOn() ? '. Tidak dipakai kalau kamu pasang foto wallpaper.' : ' (khusus Pro 🔒).'), proOn() ? 'Ganti' : 'Lihat', proCyc('Wallpaper bergerak', WPXS, { key: 'fz-wpx' }));
-    setRow(b, 'Keuntungan Pro', proOn() ? 'Pro aktif: 8 efek pesan, pesan terjadwal, warna gelembung, font, wallpaper bergerak, tema, Kisah obrolan lengkap, lencana PRO, foto dan suara Faisal lebih banyak.' : 'Efek Api/Salju/Hati/Bintang, pesan terjadwal, warna gelembung, font chat, wallpaper bergerak, tema, Kisah obrolan lengkap, lencana PRO, foto 50 per hari.', proOn() ? 'Perpanjang' : 'Beli Pro', function () { setS.hidden = true; openDev(); });
-    b.appendChild(el('div', 'set-sec', 'Kenyamanan & keamanan'));
-    setRow(b, 'Kustomisasi lanjutan', 'Bentuk avatar, jarak pesan, wallpaper, jam 12/24, nada, getar, cadangan data, dan lainnya.', 'Buka', function () { setS.hidden = true; openAdv(); });
-    var acN = {}; AC.forEach(function (a) { acN[a[0]] = a[1]; });
-    setRow(b, 'Warna aksen', 'Sekarang: ' + acN[acGet()] + '. Warna tombol dan elemen utama. Warna bertanda ⭐ khusus Pro.', 'Ganti', function () { var i = 0; AC.forEach(function (a, k) { if (a[0] === acGet()) i = k; }); var nx = AC[(i + 1) % AC.length]; if (nx[2] && !proOn()) { proAsk('Warna aksen ' + nx[1]); lsSet('fz-ac', 'n'); uiPrefs(); openSettings(); return; } lsSet('fz-ac', nx[0]); uiPrefs(); openSettings(); });
-    setRow(b, 'Model daftar chat', 'Sekarang: ' + (lsGet('fz-ls', 'n') === 'kartu' ? 'Kartu' : 'Baris (Telegram)') + '.', 'Ganti', function () { lsSet('fz-ls', lsGet('fz-ls', 'n') === 'kartu' ? 'n' : 'kartu'); uiPrefs(); openSettings(); });
-    setRow(b, 'Jam di gelembung', 'Tampilkan jam dan centang di tiap pesan. Sekarang: ' + (lf('fz-tm', 1) === 1 ? 'Tampil' : 'Sembunyi') + '.', 'Ganti', function () { lsSet('fz-tm', lf('fz-tm', 1) === 1 ? 0 : 1); uiPrefs(); openSettings(); });
-    setRow(b, 'Tombol Enter', 'Sekarang: ' + (lf('fz-ent', 1) === 1 ? 'Enter mengirim pesan' : 'Enter pindah baris (kirim lewat tombol)') + '.', 'Ganti', function () { lsSet('fz-ent', lf('fz-ent', 1) === 1 ? 0 : 1); openSettings(); });
-    setRow(b, 'Kurangi animasi', 'Mematikan animasi supaya hemat baterai dan lebih tenang. Sekarang: ' + (lsGet('fz-rm', 0) === 1 ? 'Nyala' : 'Mati') + '.', lsGet('fz-rm', 0) === 1 ? 'Matikan' : 'Nyalakan', function () { lsSet('fz-rm', lsGet('fz-rm', 0) === 1 ? 0 : 1); uiPrefs(); openSettings(); });
-    setRow(b, 'Sembunyikan pratinjau pesan', 'Isi pesan di daftar chat dikaburkan sampai kamu menekannya. Berguna kalau HP dilihat orang lain. Sekarang: ' + (lsGet('fz-prv', 0) === 1 ? 'Nyala' : 'Mati') + '.', lsGet('fz-prv', 0) === 1 ? 'Matikan' : 'Nyalakan', function () { lsSet('fz-prv', lsGet('fz-prv', 0) === 1 ? 0 : 1); uiPrefs(); openSettings(); });
-    setRow(b, 'Daftar chat ringkas', 'Baris chat lebih rapat supaya muat lebih banyak. Sekarang: ' + (lsGet('fz-cmp', 0) === 1 ? 'Nyala' : 'Mati') + '.', lsGet('fz-cmp', 0) === 1 ? 'Matikan' : 'Nyalakan', function () { lsSet('fz-cmp', lsGet('fz-cmp', 0) === 1 ? 0 : 1); uiPrefs(); openSettings(); });
-    setRow(b, 'Catatan saya', 'Tempat menyimpan catatan pribadi (seperti Pesan Tersimpan). Free 20 catatan, Pro tanpa batas.', 'Buka', function () { setS.hidden = true; openNotes(); });
-    setRow(b, 'Yang baru di versi 1.1', 'Ringkasan semua fitur baru.', 'Lihat', function () { setS.hidden = true; whatsNew(); });
-    setRow(b, 'Balasan cepat', 'Simpan teks yang sering kamu kirim, pakai lewat tombol ⚡ di chat. Free 3, Pro 20.', 'Atur', function () { setS.hidden = true; qrManage(); });
-    setRow(b, 'Suara dan getar kecil', 'Bunyi halus saat kirim dan terima pesan. Sekarang: ' + (sndOn() ? 'Nyala' : 'Mati') + '.', sndOn() ? 'Matikan' : 'Nyalakan', function () { try { localStorage.setItem('fz-snd', sndOn() ? '0' : '1'); } catch (e) {} if (sndOn()) sndPlay('recv'); openSettings(); });
-    setRow(b, 'Kunci aplikasi', 'Minta PIN saat aplikasi dibuka atau dibuka lagi setelah ditinggal. PIN sama dengan kunci obrolan. Sekarang: ' + (alOn() ? 'Nyala' : 'Mati') + '.', alOn() ? 'Matikan' : 'Nyalakan', function () { if (alOn()) { try { localStorage.setItem('fz-al', '0'); } catch (e) {} openSettings(); return; } ensurePin(function () { try { localStorage.setItem('fz-al', '1'); } catch (e) {} toast('Kunci aplikasi nyala'); openSettings(); }); });
-    b.appendChild(el('div', 'set-sec', 'Umum'));
-    setRow(b, 'Ukuran teks chat', 'Sekarang: ' + ({ s: 'Kecil', n: 'Normal', l: 'Besar', xl: 'Sangat besar' })[txGet()] + '. Ketuk untuk mengganti.', 'Ganti', function () { var o = ['s', 'n', 'l', 'xl'], nx = o[(o.indexOf(txGet()) + 1) % 4]; try { localStorage.setItem('fz-tx', nx); } catch (e) {} uiPrefs(); openSettings(); });
-    setRow(b, 'Gaya gelembung chat', 'Sekarang: ' + ({ n: 'Standar', bulat: 'Bulat', kotak: 'Kotak', awan: 'Awan', ios: 'Modern (bulat penuh)', tipis: 'Garis tipis' })[bbGet()] + '.', 'Ganti', function () { var o = ['n', 'bulat', 'kotak', 'awan', 'ios', 'tipis'], nx = o[(o.indexOf(bbGet()) + 1) % 6]; try { localStorage.setItem('fz-bb', nx); } catch (e) {} uiPrefs(); openSettings(); });
-    setRow(b, 'Kontak', 'Daftar teman, kontak baru, dan kode QR.', 'Buka', function () { setS.hidden = true; ctLink.click(); });
-    setS.hidden = false;
+      sh.appendChild(b);
+    });
+    o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+    (stCur.kind === 'cat' && !setSub.hidden ? setSub : setS).appendChild(o); // dipasang di dalam sheet aktif supaya ikut tema (gelap/terang/WeChat)
   }
+  function stRow(it, onChange) {
+    if (it.node) return it.node();
+    if (it.note) return el('div', 'st-note', it.note);
+    if (it.grp) return el('div', 'st-grp', it.grp);
+    var tog = !!it.sw, r = el(tog ? 'label' : 'button', 'st-row'); if (!tog) r.type = 'button';
+    var tx = el('span', 'st-tx'); tx.appendChild(el('b', '', it.t));
+    var dsc = typeof it.d === 'function' ? it.d() : it.d; if (dsc) tx.appendChild(el('small', '', dsc));
+    r.appendChild(tx);
+    if (tog) {
+      var sw = el('span', 'st-sw'), inp = document.createElement('input'); inp.type = 'checkbox'; inp.setAttribute('role', 'switch'); inp.checked = !!it.sw.get();
+      sw.appendChild(inp); sw.appendChild(el('i', ''));
+      inp.addEventListener('change', function () {
+        var want = inp.checked, res = it.sw.set(want, function (v) { inp.checked = !!v; });
+        if (res === false) inp.checked = !want;
+      });
+      r.appendChild(sw);
+    } else {
+      var v = typeof it.val === 'function' ? it.val() : it.val;
+      if (v) r.appendChild(el('span', 'st-val', v));
+      var ch = el('span', 'st-chev'); ch.innerHTML = stSvg('chev', 18); r.appendChild(ch);
+      r.addEventListener('click', function () { if (it.pick) stPicker(it, onChange); else if (it.go) it.go(); });
+    }
+    return r;
+  }
+
+  function stCats() {
+    var pro = proOn(), I = [];
+    var ltN = { '0': 'Gelap', '1': 'Terang', '2': 'Otomatis (ikut HP)' }, txN = { s: 'Kecil', n: 'Normal', l: 'Besar', xl: 'Sangat besar' };
+    var bbN = { n: 'Standar', bulat: 'Bulat', kotak: 'Kotak', awan: 'Awan', ios: 'Modern (bulat penuh)', tipis: 'Garis tipis' };
+    var thN = { n: 'Standar', aurora: 'Aurora', senja: 'Senja', galaksi: 'Galaksi', neon: 'Neon' };
+    var bcN = { n: 'Standar', ungu: 'Ungu', merah: 'Merah', hijau: 'Hijau', oranye: 'Oranye', pink: 'Pink', teal: 'Teal' };
+    var fnN = { n: 'Standar', serif: 'Serif', mono: 'Mono', tulis: 'Tulisan tangan', bulat: 'Bulat' };
+    var wxN = { n: 'Polos', aurora: 'Aurora bergerak', bintang: 'Langit bintang', senja: 'Senja', hujan: 'Hujan' };
+    var gvN = { all: 'Semua orang yang menyimpan kontakmu', contacts: 'Hanya orang yang juga kamu simpan', none: 'Tidak ada' };
+    var acN = {}; AC.forEach(function (a) { acN[a[0]] = a[1]; });
+    function flag(key, def, store) { return { get: function () { return (store === 'lf' ? lf(key, def) : lsGet(key, def)) === 1; }, set: function (v) { lsSet(key, v ? 1 : 0); uiPrefs(); } }; }
+    function proPick(title, key, names, getter) { return { title: title, opts: stOptMap(names).map(function (o) { return o[0] === 'n' ? o : [o[0], o[1], 1]; }), get: getter || function () { return proKey(key); }, set: function (k) { try { localStorage.setItem(key, k); } catch (e) {} uiPrefs(); } }; }
+
+    var enterOn = { get: function () { return lf('fz-ent', 1) === 1; }, set: function (v) { lsSet('fz-ent', v ? 1 : 0); } };
+    var pickTxt = { title: 'Ukuran teks chat', opts: stOptMap(txN), get: function () { return txGet(); }, set: function (k) { try { localStorage.setItem('fz-tx', k); } catch (e) {} uiPrefs(); } };
+    var pushItem = { node: function () { var w = el('div', 'st-card'); w.appendChild(pushCard()); return w; }, kw: 'notifikasi push pesan masuk izin' };
+    var voiceTxt = (function () { return 'Pilih suara dan atur balasan otomatis lewat VN.'; })();
+    var ver = ''; try { ver = new URLSearchParams(location.search).get('apk') || ''; } catch (e) {}
+
+    var akun = [
+      { t: 'Akun saya', d: 'Profil, jatah harian, dan paket kamu', kw: 'profil email logout keluar masuk', go: function () { setS.hidden = true; openAcct(); } },
+      { t: 'Kontak', d: 'Daftar teman, kontak baru, dan kode QR', kw: 'teman qr tambah', go: function () { setS.hidden = true; ctLink.click(); } },
+      { t: 'Paket Pro', d: pro ? 'Pro aktif. Lihat keuntungan atau perpanjang.' : 'Efek pesan, tema, font, dan jatah foto lebih banyak.', val: pro ? 'Aktif' : '', kw: 'premium beli langganan keuntungan', go: function () { setS.hidden = true; openDev(); } },
+      { t: 'Catatan saya', d: 'Catatan pribadi. Free 20 catatan, Pro tanpa batas.', kw: 'notes pesan tersimpan', go: function () { setS.hidden = true; openNotes(); } }
+    ];
+    var privasi = [
+      { t: 'Kunci aplikasi', d: 'Minta PIN saat aplikasi dibuka atau dibuka lagi setelah ditinggal. PIN sama dengan kunci obrolan.', kw: 'pin kunci password keamanan',
+        sw: { get: function () { return alOn(); }, set: function (v, done) {
+          if (!v) { try { localStorage.setItem('fz-al', '0'); } catch (e) {} return true; }
+          ensurePin(function () { try { localStorage.setItem('fz-al', '1'); } catch (e) {} toast('Kunci aplikasi nyala'); done(true); });
+          return false; } } },
+      { t: 'Sembunyikan pratinjau pesan', d: 'Isi pesan di daftar chat dikaburkan sampai kamu menekannya.', kw: 'privasi blur kabur pratinjau', sw: flag('fz-prv', 0) }
+    ];
+    if (ctOn() && ct.me) privasi.push({ t: 'Undangan grup', d: 'Siapa yang boleh memasukkanmu ke grup.', kw: 'grup undang spam', val: function () { return ({ all: 'Semua kontak', contacts: 'Kontak timbal balik', none: 'Tidak ada' })[ct.me.ginv || 'all']; },
+      pick: { title: 'Siapa yang boleh memasukkanmu ke grup', opts: stOptMap(gvN), get: function () { return ct.me.ginv || 'all'; },
+        set: async function (k) { try { await capi({ op: 'setginv', v: k }); ct.me.ginv = k; toast('Undangan grup: ' + gvN[k], 2400); } catch (e) { toast(netMsg(e), 2400); return false; } } } });
+    privasi.push({ t: 'Kebijakan privasi', d: 'Cara datamu disimpan dan dipakai', kw: 'data kebijakan privacy policy', go: function () { window.open('privasi.html', '_blank'); } });
+
+    var chat = [
+      { grp: 'Faisal AI' },
+      { t: 'Suara Faisal', d: voiceTxt, kw: 'vn voice suara balasan otomatis', go: function () { setS.hidden = true; hideHome(); $('#btn-voice').click(); } },
+      { grp: 'Tampilan chat' },
+      { t: 'Gaya gelembung chat', d: 'Bentuk gelembung pesan', val: function () { return bbN[bbGet()]; }, kw: 'bubble bulat kotak awan', pick: { title: 'Gaya gelembung chat', opts: stOptMap(bbN), get: function () { return bbGet(); }, set: function (k) { try { localStorage.setItem('fz-bb', k); } catch (e) {} uiPrefs(); } } },
+      { t: 'Ukuran teks chat', d: 'Besar kecilnya tulisan di percakapan', val: function () { return txN[txGet()]; }, kw: 'font huruf besar kecil zoom', pick: pickTxt },
+      { t: 'Jam di gelembung', d: 'Tampilkan jam dan centang di tiap pesan', kw: 'waktu centang', sw: flag('fz-tm', 1, 'lf') },
+      { t: 'Wallpaper chat', d: wpHas() ? 'Wallpaper kustom aktif. Hanya terlihat di HP ini.' : 'Pakai foto dari galerimu. Hanya terlihat di HP ini.', val: wpHas() ? 'Aktif' : '', kw: 'latar background foto galeri', go: function () { wpPick(); } }
+    ];
+    if (wpHas()) chat.push({ t: 'Hapus wallpaper', d: 'Kembali ke latar bawaan', go: function () { wpClear(); stRefresh(); } });
+    chat.push({ grp: 'Mengetik dan balasan' },
+      { t: 'Enter mengirim pesan', d: 'Matikan kalau mau Enter pindah baris (kirim lewat tombol)', kw: 'keyboard tombol enter kirim', sw: enterOn },
+      { t: 'Balasan cepat', d: 'Teks yang sering kamu kirim, lewat tombol ⚡. Free 3, Pro 20.', kw: 'template shortcut', go: function () { setS.hidden = true; qrManage(); } });
+
+    var notif = [
+      pushItem,
+      { grp: 'Suara' },
+      { t: 'Suara dan getar kecil', d: 'Bunyi halus saat kirim dan terima pesan', kw: 'nada bunyi getar vibrate sound', sw: { get: function () { return sndOn(); }, set: function (v) { try { localStorage.setItem('fz-snd', v ? '1' : '0'); } catch (e) {} if (sndOn()) sndPlay('recv'); } } },
+      { t: 'Nada dan getar lanjutan', d: 'Pilih nada, kekuatan getar, dan lainnya', kw: 'ringtone haptic', go: function () { setS.hidden = true; openAdv(); } }
+    ];
+    var glassAl = glassAllowed(), glassNow = glassOn();
+    var tampilan = [
+      { t: 'Tema aplikasi', d: 'Gelap, terang, atau ikut pengaturan HP', val: function () { return ltN[ltMode()]; }, kw: 'dark mode gelap terang light', pick: { title: 'Tema aplikasi', opts: stOptMap(ltN), get: function () { return ltMode(); }, set: function (k) { try { localStorage.setItem('fz-lt', k); } catch (e) {} uiPrefs(); } } },
+      glassAl
+        ? { t: 'Liquid Glass', d: 'Bar bawah dan permukaan berbahan kaca' + (GL.ok ? ' (otomatis di Android ' + GL.ver + ')' : ' (mode penguji developer)'), kw: 'kaca glass blur transparan android 16', sw: { get: function () { return glassOn(); }, set: function (v) { lsSet('fz-glass', v ? 'on' : 'off'); glassSync(); } } }
+        : { t: 'Liquid Glass', d: 'Butuh Android 16 atau lebih baru' + (GL.ver ? ' (HP ini Android ' + GL.ver + ')' : ''), val: 'Tidak tersedia', kw: 'kaca glass blur transparan android 16', go: function () { toast('Liquid Glass butuh Android 16 atau lebih baru.', 2600); } },
+      { t: 'Warna aksen', d: 'Warna tombol dan elemen utama', val: function () { return acN[acGet()]; }, kw: 'warna biru hijau tema aksen color', pick: { title: 'Warna aksen', opts: AC.map(function (a) { return [a[0], a[1].replace(' ⭐', ''), a[2]]; }), get: function () { return acGet(); }, set: function (k) { lsSet('fz-ac', k); uiPrefs(); } } },
+      { t: 'Model daftar chat', d: 'Baris seperti Telegram atau kartu', val: function () { return lsGet('fz-ls', 'n') === 'kartu' ? 'Kartu' : 'Baris'; }, kw: 'list daftar tampilan', pick: { title: 'Model daftar chat', opts: [['n', 'Baris (Telegram)'], ['kartu', 'Kartu']], get: function () { return lsGet('fz-ls', 'n'); }, set: function (k) { lsSet('fz-ls', k); uiPrefs(); } } },
+      { t: 'Daftar chat ringkas', d: 'Baris chat lebih rapat supaya muat lebih banyak', kw: 'compact padat rapat', sw: flag('fz-cmp', 0) },
+      { grp: 'Pro' + (pro ? '' : ' (terkunci)') },
+      { t: 'Tema Pro', d: 'Warna latar eksklusif', val: function () { return thN[thGet()]; }, kw: 'aurora senja galaksi neon pro', pick: proPick('Tema Pro', 'fz-th', thN, function () { return thGet(); }) },
+      { t: 'Warna gelembung', d: 'Warna gelembung pesan kamu', val: function () { return bcN[proKey('fz-bc')]; }, kw: 'bubble color pro', pick: proPick('Warna gelembung chat', 'fz-bc', bcN) },
+      { t: 'Font chat', d: 'Jenis huruf di percakapan', val: function () { return fnN[proKey('fz-fn')]; }, kw: 'huruf font pro', pick: proPick('Font chat', 'fz-fn', fnN) },
+      { t: 'Wallpaper bergerak', d: 'Tidak dipakai kalau kamu pasang foto wallpaper', val: function () { return wxN[proKey('fz-wpx')]; }, kw: 'animasi latar aurora bintang hujan pro', pick: proPick('Wallpaper bergerak', 'fz-wpx', wxN) }
+    ];
+    var simpan = [
+      { t: 'Cadangan dan kustomisasi lanjutan', d: 'Cadangkan data, bentuk avatar, jarak pesan, jam 12/24, dan lainnya', kw: 'backup restore pulihkan avatar jam', go: function () { setS.hidden = true; openAdv(); } },
+      { t: 'Model AI di perangkat', d: 'Dipakai untuk HD-in dan hapus background. Diunduh sekali lalu disimpan supaya cepat.', val: function () { return stCache.size ? stCache.size : ''; }, kw: 'cache hapus memori storage ruang penyimpanan model ai', go: function () { stClearModels(); } }
+    ];
+    var akses = [
+      { t: 'Kurangi animasi', d: 'Matikan animasi supaya hemat baterai dan lebih tenang', kw: 'gerakan motion reduce baterai', sw: flag('fz-rm', 0) },
+      { t: 'Ukuran teks chat', d: 'Besar kecilnya tulisan di percakapan', val: function () { return txN[txGet()]; }, kw: 'font huruf besar kecil zoom', pick: pickTxt },
+      { note: 'Kalau HP kamu diatur "Kurangi gerakan", animasi di Partical Message ikut berkurang otomatis.' }
+    ];
+    var bantuan = [
+      { t: 'Yang baru', d: 'Ringkasan fitur terbaru', kw: 'update versi changelog', go: function () { setS.hidden = true; whatsNew(); } },
+      { t: 'Kebijakan privasi', d: 'Cara datamu disimpan dan dipakai', kw: 'privacy policy', go: function () { window.open('privasi.html', '_blank'); } },
+      { t: 'Tentang Partical Message', d: 'Versi ' + (ver || 'web') + '. Dibuat oleh Faisal.', kw: 'versi about info' }
+    ];
+    return [
+      { id: 'akun', ic: 'user', t: 'Akun', d: 'Profil, paket Pro, kontak, catatan', items: akun },
+      { id: 'privasi', ic: 'lock', t: 'Privasi', d: 'Kunci aplikasi, pratinjau, undangan grup', items: privasi },
+      { id: 'chat', ic: 'chat', t: 'Chat', d: 'Gelembung, ukuran teks, wallpaper, Faisal AI', items: chat },
+      { id: 'notif', ic: 'bell', t: 'Notifikasi dan suara', d: 'Notifikasi pesan, nada, dan getar', items: notif },
+      { id: 'tampilan', ic: 'palette', t: 'Tampilan', d: 'Tema, warna, Liquid Glass, daftar chat', items: tampilan },
+      { id: 'simpan', ic: 'storage', t: 'Penyimpanan dan data', d: 'Cadangan data dan model AI', items: simpan },
+      { id: 'akses', ic: 'access', t: 'Aksesibilitas', d: 'Animasi dan kenyamanan membaca', items: akses },
+      { id: 'bantuan', ic: 'help', t: 'Bantuan dan informasi', d: 'Fitur baru, privasi, tentang aplikasi', items: bantuan }
+    ];
+  }
+  var stCache = { size: '' };
+  function stEstimate() {
+    try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var mb = Math.round((e.usage || 0) / 1048576); stCache.size = mb > 0 ? mb + ' MB' : ''; }); } catch (e) {}
+  }
+  async function stClearModels() {
+    try {
+      var keys = (window.caches && await caches.keys()) || [], n = 0;
+      for (var i = 0; i < keys.length; i++) if (/transformers|onnx|huggingface/i.test(keys[i])) { await caches.delete(keys[i]); n++; }
+      bgKill(); bgEng.local = null;
+      toast(n ? 'Model AI dihapus. Akan diunduh lagi saat dipakai.' : 'Belum ada model AI yang tersimpan.', 2600);
+    } catch (e) { toast('Tidak bisa menghapus sekarang.', 2200); }
+    stEstimate(); stRefresh();
+  }
+  function stBody() { return stCur.kind === 'home' ? setS.querySelector('.set-body') : setSub.querySelector('.set-body'); }
+  function stRefresh() {
+    var sc = stBody(); var top = sc ? sc.scrollTop : 0;
+    if (stCur.kind === 'home') stRenderHome(); else if (stCur.kind === 'cat') stRenderCat(stCur.cat, true);
+    var nb = stBody(); if (nb) nb.scrollTop = top;
+  }
+  function stRenderHome() {
+    stCur = { kind: 'home', cat: null, q: stCur.q || '' };
+    var b = setS.querySelector('.set-body'); b.classList.add('st-body'); b.replaceChildren();
+    var nm = ($('#acct-name') && $('#acct-name').textContent) || '', mk = ($('#acct-mask') && $('#acct-mask').textContent) || '';
+    if (nm) {
+      var pf = el('button', 'st-prof'); pf.type = 'button';
+      var av = el('span', 'st-av', nm.charAt(0).toUpperCase()), tx = el('span', 'st-tx'); tx.appendChild(el('b', '', nm)); if (mk) tx.appendChild(el('small', '', mk));
+      var ch = el('span', 'st-chev'); ch.innerHTML = stSvg('chev', 18);
+      pf.appendChild(av); pf.appendChild(tx); pf.appendChild(ch); pf.addEventListener('click', function () { setS.hidden = true; openAcct(); }); b.appendChild(pf);
+    }
+    var sbox = el('div', 'st-search'), inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Cari pengaturan'; inp.value = stCur.q; inp.setAttribute('aria-label', 'Cari pengaturan'); inp.enterKeyHint = 'search';
+    var ic = el('span', 'st-sic'); ic.innerHTML = stSvg('search', 18); sbox.appendChild(ic); sbox.appendChild(inp); b.appendChild(sbox);
+    var list = el('div', 'st-list'); b.appendChild(list);
+    function draw() {
+      list.replaceChildren(); var q = inp.value.trim().toLowerCase(); stCur.q = inp.value; var cats = stCats();
+      if (!q) {
+        cats.forEach(function (c) {
+          var r = el('button', 'st-cat'); r.type = 'button'; var ico = el('span', 'st-ic'); ico.innerHTML = stSvg(c.ic, 22);
+          var t = el('span', 'st-tx'); t.appendChild(el('b', '', c.t)); t.appendChild(el('small', '', c.d));
+          var chv = el('span', 'st-chev'); chv.innerHTML = stSvg('chev', 18);
+          r.appendChild(ico); r.appendChild(t); r.appendChild(chv); r.addEventListener('click', function () { stRenderCat(c.id); }); list.appendChild(r);
+        });
+        return;
+      }
+      var toks = q.split(/\s+/), found = 0;
+      cats.forEach(function (c) {
+        var rows = c.items.filter(function (it) {
+          if (it.grp || it.note || it.node && !it.kw) return false;
+          var hay = ((it.t || '') + ' ' + (typeof it.d === 'function' ? it.d() : (it.d || '')) + ' ' + (it.kw || '') + ' ' + c.t).toLowerCase();
+          return toks.every(function (k) { return hay.indexOf(k) >= 0; });
+        });
+        if (!rows.length) return; found += rows.length;
+        list.appendChild(el('div', 'st-grp', c.t));
+        rows.forEach(function (it) { list.appendChild(stRow(it.node ? { t: 'Notifikasi pesan', d: 'Izin notifikasi di HP ini', go: function () { stRenderCat('notif'); } } : it, draw)); });
+      });
+      if (!found) list.appendChild(el('div', 'st-note', 'Tidak ada pengaturan yang cocok dengan "' + inp.value.trim() + '".'));
+    }
+    inp.addEventListener('input', draw); draw();
+  }
+  function stRenderCat(id, keep) {
+    var c = stCats().filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    stCur = { kind: 'cat', cat: id, q: stCur.q };
+    setSub.querySelector('strong').textContent = c.t;
+    var b = setSub.querySelector('.set-body'); b.replaceChildren();
+    var box = el('div', 'st-list'); b.appendChild(box);
+    c.items.forEach(function (it) { box.appendChild(stRow(it, function () { stRefresh(); })); });
+    if (!keep) { setSub.hidden = false; b.scrollTop = 0; }
+  }
+  function openSettings() { stEstimate(); setSub.hidden = true; stCur = { kind: 'home', cat: null, q: '' }; stRenderHome(); setS.hidden = false; }
   /* stickman pajangan yang ikut kamu pindah area (Pengaturan > Show stickman) */
   function txGet() { try { return localStorage.getItem('fz-tx') || 'n'; } catch (e) { return 'n'; } }
   function bbGet() { try { return localStorage.getItem('fz-bb') || 'n'; } catch (e) { return 'n'; } }
@@ -6536,7 +6925,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       var add = el('button', 'rx add', '☺+'); add.type = 'button'; add.setAttribute('aria-label', 'Beri reaksi');
       add.addEventListener('click', function () {
         var ex = n.querySelector('.rx-pick'); if (ex) { ex.remove(); return; }
-        var pk = el('div', 'rx-pick'); ['👍', '❤️', '😂', '😮', '😢', '🙏'].forEach(function (e) { var b = el('button', '', e); b.type = 'button'; b.addEventListener('click', function () { pk.remove(); chReact(n, e); }); pk.appendChild(b); });
+        var pk = el('div', 'rx-pick'); QUICK.forEach(function (e) { var b = el('button', '', e); b.type = 'button'; b.addEventListener('click', function () { pk.remove(); chReact(n, e); }); pk.appendChild(b); });
         n.insertBefore(pk, ft);
       }); ft.appendChild(add);
     }
@@ -6930,6 +7319,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       sheetLayer('remS', function () { return typeof remS !== 'undefined' ? remS : null; }),
       sheetLayer('notesS', function () { return typeof notesS !== 'undefined' ? notesS : null; }),
       sheetLayer('setS', function () { return setS; }),
+      sheetLayer('setSub', function () { return setSub; }),
+      ['stpick', function () { return !!document.querySelector('.st-pick'); }, function () { var o = document.querySelector('.st-pick'); if (o) o.remove(); }],
       sheetLayer('sheet', function () { return sheet; }),
       ['chv', function () { return inChat() && V(chv); }, function () { closeChannel(); }],
       ['view', function () { return inChat() && V(view); }, function () { closeThread(); }],
@@ -7005,6 +7396,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function glassSync() {
     GL.ok = GL.ver >= 16 && glassCss();
     var on = glassOn(); document.body.classList.toggle('glass', on);
+    document.body.classList.toggle('glass-lite', !!((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)));
     if (on) glassLensInit();
     glassPlace();
   }
@@ -7064,6 +7456,17 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     nav.addEventListener('click', function (e) { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
   glassDetect();
+
+  /* ===== performa: jeda animasi berat saat app di latar atau layar sedang digulir ===== */
+  (function () {
+    var root = document.documentElement, st = 0;
+    function vis() { root.classList.toggle('fz-paused', document.hidden); }
+    document.addEventListener('visibilitychange', vis); vis();
+    document.addEventListener('scroll', function () {
+      if (!document.body.classList.contains('scrolling')) document.body.classList.add('scrolling');
+      clearTimeout(st); st = setTimeout(function () { document.body.classList.remove('scrolling'); }, 160);
+    }, { passive: true, capture: true });
+  })();
   openChat();
 })();
 </script>

@@ -145,3 +145,64 @@ button, a, [role="button"], label, summary { touch-action: manipulation; }
 .gen-ph { width: min(260px, 70vw); max-height: 52vh; border-radius: 16px; }
 .gen-wait .think { margin-top: 8px; }
 body .ct-head .ct-av.has-st { border-radius: 50% !important; }
+
+/* ---------- Bar reaksi 8 emoji + tombol +: menyusut otomatis di layar sempit ---------- */
+.ctx-bar { display: flex; align-items: center; width: min(392px, calc(100vw - 24px)); box-sizing: border-box; padding: 5px 6px; }
+.ctx-bar button { flex: 1 1 0; min-width: 0; width: auto; max-width: 44px; height: 42px; font-size: clamp(21px, 6.2vw, 27px); }
+.ctx-bar button.plus { flex: 0 0 34px; width: 34px; height: 34px; margin: 0 2px 0 4px; font-size: 21px; }
+.ctx.on .ctx-bar button:nth-child(8) { animation-delay: 270ms; }
+.ctx.on .ctx-bar button:nth-child(9) { animation-delay: 305ms; }
+
+/* ---------- Status hapus background (job latar belakang) ---------- */
+.bg-bar { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; margin: 8px 0 4px; }
+.bg-bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .35s var(--ease-out); }
+.bg-bar.ind > i { width: 40% !important; animation: pxIndet 1.3s var(--ease-inout, ease-in-out) infinite; }
+@keyframes pxIndet { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+.bg-cancel { margin-top: 6px; padding: 4px 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); background: transparent; color: inherit; font: inherit; font-size: 12px; }
+
+
+/* =====================================================================
+   AUDIT ANIMASI & PERFORMA (v2). Aturan di bawah ini sengaja ditaruh paling akhir supaya menang atas gaya lama.
+   Prinsip: animasi hanya pakai transform/opacity (jalan di GPU), tidak diputar ulang saat daftar digambar ulang,
+   dan berhenti saat app di latar belakang atau layar sedang di-scroll. Animasi "sihir" Faisal AI tidak disentuh.
+   ===================================================================== */
+
+/* Daftar chat digambar ulang tiap sinkron. Dulu SETIAP baris memutar animasi masuk tiap kali, jadi seluruh daftar berkedip. */
+.pmrow, .ct-item.pmrow { animation: none; }
+/* Chip reaksi hanya beranimasi saat benar-benar baru (kelas .rx-pop dipasang dari JS), bukan tiap digambar ulang. */
+.react-chip { animation: none; }
+.react-chip.rx-pop { animation: pxPop .4s var(--ease-spring); }
+
+/* Pesan masuk dan keluar: geser tipis + fade, tanpa pantulan berlebihan. */
+@keyframes pm-in-them { from { opacity: 0; transform: translateX(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes pm-in-me { from { opacity: 0; transform: translateX(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.pm.pop.them { animation: pm-in-them .24s var(--ease-out) both; }
+.pm.pop.me { animation: pm-in-me .2s var(--ease-out) both; }
+
+/* Skeleton: shimmer digerakkan dengan transform (jalur GPU), bukan background-position (repaint tiap frame). */
+.sk { position: relative; overflow: hidden; background-image: none; animation: none; }
+.pm-ph.ld { overflow: hidden; background-image: none; animation: none; }
+.sk::after, .pm-ph.ld::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 9%, transparent), transparent); }
+@keyframes pxShim { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sk::after, .pm-ph.ld::after { animation: pxShim 1.4s linear infinite; }
+  .ctsheet:not([hidden]), .ptview:not([hidden]):not(.fx-shake) { animation-duration: .3s; }
+  .hp-chat:not([hidden]), .hp-upd:not([hidden]), .hp-feat:not([hidden]), .hp-spot:not([hidden]) { animation-duration: .22s; }
+}
+@media (prefers-reduced-motion: reduce) { .sk::after, .pm-ph.ld::after { animation: none; } }
+
+/* Pengaturan "Kurangi animasi" milik aplikasi (body.rm) juga mematikan animasi tambahan ini. */
+body.rm .ctsheet, body.rm .ptview, body.rm .sheet, body.rm .hp, body.rm .home-menu, body.rm .ct-dlg form, body.rm .lb, body.rm .mview, body.rm .pro-ask, body.rm .stk-pop,
+body.rm .pm, body.rm .react-chip, body.rm .ctx-bar button, body.rm .sk::after, body.rm .pm-ph.ld::after, body.rm .sk-row, body.rm .gen-ph, body.rm .bg-bar > i,
+body.rm .st-pick, body.rm .st-sheet, body.rm .st-sw i, body.rm .st-sw i::after, body.rm .glass-lens, body.rm .home-nav button i { animation: none !important; transition: none !important; }
+
+/* Hemat baterai dan mulus saat scroll: animasi latar yang berat (wallpaper Pro, orb) berhenti saat app di latar atau layar sedang digulir. */
+html.fz-paused *, html.fz-paused *::before, html.fz-paused *::after { animation-play-state: paused !important; }
+body.scrolling .pt-log[class*="wpx-"], body.scrolling .call-deco .orb, body.scrolling .info-hero .orb { animation-play-state: paused !important; }
+
+/* Scroll: tidak "menular" ke halaman, tidak memicu tarik-untuk-muat-ulang yang bisa menutup chat tiba-tiba. */
+html, body { overscroll-behavior-y: contain; }
+.pt-log, .home-list, #chat-log, .set-body, .ctsheet { overscroll-behavior: contain; }
+/* Landing page di bawah layar chat tidak perlu dirender (hemat memori, CPU, dan gambar tidak ikut diunduh). */
+body:has(#chat:not([hidden])) .wrap { content-visibility: hidden; }

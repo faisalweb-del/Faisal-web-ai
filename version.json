@@ -1,9 +1,13 @@
 {
- "latest": "1.2",
+ "latest": "1.3",
  "download": "",
  "force": false,
  "notes": [
-  "Generate gambar & wallpaper: bilang \"bikinin wallpaper ...\" di chat Faisal (Nano Banana)",
+  "Pengaturan baru: 8 kategori, pencarian, toggle ON/OFF, dan submenu ala aplikasi chat profesional",
+  "Hapus background jalan di latar belakang: halaman tidak terkunci dan jauh lebih cepat",
+  "Generate gambar dan wallpaper lewat OpenRouter (model gratis tersedia)",
+  "Reaksi pesan 8 emoji: 👍 ❤️ 😂 😮 😢 🙏 🔥 💯 di chat pribadi, grup, dan saluran",
+  "Animasi lebih halus dan hemat baterai: scroll lebih lancar, Liquid Glass lebih ringan",
   "Ketuk foto di header chat untuk langsung buka status temanmu (cincin hijau)",
   "Reaksi pesan lebih ringkas ala WhatsApp: 6 emoji pilihan + tombol +",
   "Faisal AI lebih rapi: menjawab seperlunya, tidak menyela, dan punya batasan keamanan",

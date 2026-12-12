@@ -1,41 +1,29 @@
-# Faisal AI: cara pasang
+# Partical Message (Faisal AI): cara pasang
 
-Folder ini berisi website lengkap plus server kecil untuk Faisal AI.
-API key disimpan di server (Vercel), tidak pernah ada di file website.
+Website + server kecil (Vercel Functions). Semua API key disimpan di server (Vercel), tidak pernah ada di file website.
+Panduan lengkap: **PANDUAN-DEPLOY.md** (pasang dan env), **PANDUAN-ANDROID.md** (APK tanpa address bar), **CHANGELOG.md** (daftar perubahan).
 
 ## Isi folder
-- index.html : website
-- img/ : gambar dan logo
-- api/chat.js : server Faisal AI
-- api/persona.js : kepribadian dan aturan Faisal AI
-- package.json
+- `index.html`, `polish.css`, `glass.css`, `settings.css`: aplikasi dan tampilannya
+- `api/chat.js`: Faisal AI (percakapan) lewat OpenRouter
+- `api/imagine.js`: generate gambar dan wallpaper lewat OpenRouter Images API
+- `api/persona.js`: kepribadian dan aturan Faisal AI (dibangun dari `index.html`)
+- `api/contacts.js`, `channels.js`, `sync.js`, `quota.js`, `admin.js`, `config.js`, `tts.js`, `assist.js`, `_lib.js`: akun, chat teman, saluran, kuota, dll
+- `api/assetlinks.js`: Digital Asset Links untuk APK (TWA)
+- `android/`: template Bubblewrap
 
-## Pakai OpenRouter (OPENROUTER_API_KEY)
-Di Vercel, Settings, Environment Variables, tambah OPENROUTER_API_KEY berisi key dari openrouter.ai (diawali sk-or-), lalu Redeploy.
-Model bawaan (gratis, dicoba berurutan kalau yang pertama gagal): minimax/minimax-m3.1-flash:free lalu nvidia/nemotron-3.5-super-vl:free.
-Model gratis di OpenRouter sering berganti. Kalau ada yang hilang, isi FAISAL_MODELS dengan daftar model pilihanmu, dipisah koma.
-Kalau OPENROUTER_API_KEY dan GEMINI_API_KEY sama-sama ada, OpenRouter yang dipakai.
+## Penyedia AI: OpenRouter
+Chat dan generate gambar memakai **OpenRouter saja**. Tidak memakai Gemini / Google AI Studio.
+1. Buat key di openrouter.ai (diawali `sk-or-`).
+2. Di Vercel: Settings → Environment Variables → `OPENROUTER_API_KEY`, lalu Redeploy.
+3. Model chat bawaan (gratis, dicoba berurutan): `minimax/minimax-m3.1-flash:free` lalu `nvidia/nemotron-3.5-super-vl:free`.
+   Model gratis sering berganti; isi `FAISAL_MODELS` (dipisah koma) untuk mengganti.
+4. Model gambar bawaan (gratis): `sourceful/riverflow-v2.5-fast:free`. Ganti dengan `FAISAL_IMAGE_MODEL`. Lihat tabel env di PANDUAN-DEPLOY.md.
 
-## 1. (Alternatif) Ambil API key Gemini (Google AI Studio)
-1. Buka aistudio.google.com dan masuk dengan akun Google.
-2. Pilih Get API key, lalu Create API key, dan salin key-nya.
-3. Cek batas gratis dan syaratnya di ai.google.dev/gemini-api/docs/pricing. Batasnya bisa berubah.
-
-## 2. Pasang di Vercel
-1. Taruh folder ini di GitHub, lalu di Vercel pilih Add New, Project, dan Deploy.
-2. Di Vercel buka Settings, Environment Variables, tambah:
-   - Name: GEMINI_API_KEY
-   - Value: key yang tadi disalin
-3. Buka Deployments, tekan Redeploy.
-4. Cek status: buka link-website/api/chat di browser. Kalau muncul key_terbaca: true, berarti key sudah terbaca.
-5. Buka website, tekan tombol Faisal AI, lalu coba chat.
-
-Model bawaan: gemini-3.8-flash. Mau ganti, tambah environment variable FAISAL_MODEL berisi nama model Gemini lain.
-
-## 3. Jadikan APK
-Pakai link Vercel tadi di aplikasi pembuat APK dari website. Pakai link online, jangan file lokal, supaya chat bisa menghubungi server.
+Catatan: fitur **Suara Faisal** (`api/tts.js`) tidak termasuk perubahan ini dan masih memakai penyedia suaranya sendiri
+(ReplicaVox, atau Gemini TTS kalau `GEMINI_API_KEY` diisi). Untuk benar-benar bebas Gemini, jangan isi `GEMINI_API_KEY` dan pakai ReplicaVox.
 
 ## Keamanan dan biaya
-- Jangan tempel API key di index.html, di chat, atau di tempat umum. Kalau bocor, hapus key di console.anthropic.com dan buat yang baru.
-- Server membatasi 25 pesan per pengunjung tiap 10 menit, jawaban maksimal 500 token, dan foto diperkecil dulu. Pembatas ini hanya pengaman dasar. Tetap pasang Spend limit di console.
-- Mengubah kepribadian: edit api/persona.js.
+- Jangan tempel API key di `index.html`, di chat, atau tempat umum. Kalau bocor, hapus di dashboard penyedia dan buat baru.
+- Server punya pembatas laju di Firestore (chat, gambar, pesan, lampiran, grup). Pasang juga batas pengeluaran di OpenRouter.
+- Mengubah kepribadian: edit RULES di `index.html`, lalu jalankan `node scripts/gen-persona.js` (atau salin ke `api/persona.js`).

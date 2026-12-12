@@ -10,7 +10,7 @@ body.glass {
   --g-hi: rgba(255, 255, 255, .38);
   --g-ink: rgba(255, 255, 255, .74);
   --g-shadow: 0 10px 30px rgba(0, 0, 0, .34);
-  --g-blur: blur(22px) saturate(170%);
+  --g-blur: blur(16px) saturate(150%);
 }
 body.glass.lt {
   --g-fill: rgba(255, 255, 255, .56);
@@ -58,10 +58,9 @@ body.glass .glass-lens {
   background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07));
   border: 1px solid var(--g-hi);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -8px 16px rgba(255, 255, 255, .07), 0 4px 16px rgba(0, 0, 0, .20);
-  -webkit-backdrop-filter: blur(2px) brightness(1.22) saturate(1.6); backdrop-filter: blur(2px) brightness(1.22) saturate(1.6);
   transition: transform .5s cubic-bezier(.34, 1.5, .64, 1), width .35s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
 }
+body.glass .glass-lens.grab, body.glass .glass-lens.drag { will-change: transform; }
 body.glass .glass-lens.grab { transform: translateX(var(--lx, 0px)) scale(1.16, 1.22); transition: transform .28s cubic-bezier(.34, 1.5, .64, 1), width .2s; }
 body.glass .glass-lens.drag { transition: width .2s; }
 
@@ -120,3 +119,8 @@ body.glass .pt-form button.pt-send, body.glass.wc .pt-form button.pt-send {
 @media (prefers-reduced-motion: reduce) {
   body.glass .glass-lens, body.glass .home-nav button i { transition: none !important; }
 }
+
+/* HP berspesifikasi rendah (RAM <= 3 GB atau <= 4 inti): blur diperkecil dan elemen kecil tanpa blur supaya tetap mulus. */
+body.glass.glass-lite { --g-blur: blur(8px); }
+body.glass.glass-lite .ct-fab, body.glass.glass-lite .home-search input, body.glass.glass-lite .home-chips button,
+body.glass.glass-lite .pt-form textarea, body.glass.glass-lite .pt-form button, body.glass.glass-lite .ct-head button { -webkit-backdrop-filter: none; backdrop-filter: none; }
