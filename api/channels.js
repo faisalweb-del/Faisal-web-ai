@@ -12,7 +12,7 @@ const MEDIA = {
 };
 const CID = /^c_[a-f0-9]{10}$/;
 const MID = /^[\w-]{6,40}$/;
-const EMOJI_OK = new Set(['👍', '❤️', '😂', '😮', '😢', '🙏']);
+const EMOJI_OK = new Set(['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '💯']); // sama dengan QUICK di index.html
 
 const hitsMap = new Map();
 function hit(key, max, ms) {

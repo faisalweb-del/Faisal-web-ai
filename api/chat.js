@@ -1,10 +1,9 @@
 // Server kecil untuk Faisal AI (Vercel Serverless Function).
-// Pilihan 1: OPENROUTER_API_KEY (OpenRouter). Pilihan 2: GEMINI_API_KEY (Google Gemini).
+// Penyedia AI: OpenRouter saja (env OPENROUTER_API_KEY). Tidak memakai Gemini / Google AI Studio.
 // Key disimpan di environment variable, tidak pernah dikirim ke browser.
 const PERSONA = require('./persona.js');
 const L = require('./_lib.js');
 
-const MODEL = process.env.FAISAL_MODEL || 'gemini-3.8-flash'; // khusus Gemini
 // Daftar model OpenRouter, dicoba berurutan kalau yang pertama gagal. Pisahkan dengan koma di FAISAL_MODELS.
 // Model gratis (akhiran :free) sering berganti, jadi ganti lewat FAISAL_MODELS kalau ada yang hilang.
 const OR_MODELS = (process.env.FAISAL_MODELS || 'nvidia/nemotron-3.5-super-vl:free,minimax/minimax-m3.1-flash:free,recursive/flint-v1.0:free,xingchen-agi/xing4.0-29b-a4b:free')
@@ -60,27 +59,6 @@ function clean(body) {
   return { turns: merged, image };
 }
 
-async function viaGemini(key, turns, image, system) {
-  const contents = turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.content }] }));
-  if (image) contents[contents.length - 1].parts.unshift({ inlineData: { mimeType: image.media_type, data: image.data } });
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(MODEL) + ':generateContent', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system || PERSONA }] },
-      contents,
-      generationConfig: { maxOutputTokens: MAX_TOKENS },
-    }),
-  });
-  const data = await r.json().catch(() => null);
-  if (!r.ok || !data) return { status: r.status, data };
-  const cand = (data.candidates || [])[0] || {};
-  const parts = (cand.content && cand.content.parts) || [];
-  const text = parts.filter((p) => typeof p.text === 'string' && !p.thought).map((p) => p.text).join('').trim();
-  const blocked = (data.promptFeedback && data.promptFeedback.blockReason) || (cand.finishReason === 'SAFETY' ? 'SAFETY' : '');
-  return { ok: true, text, blocked, truncated: cand.finishReason === 'MAX_TOKENS' };
-}
-
 async function viaOpenRouter(key, turns, image, referer, system) {
   const messages = [{ role: 'system', content: system || PERSONA }].concat(turns.map((t) => ({ role: t.role, content: t.content })));
   if (image) {
@@ -125,16 +103,16 @@ async function viaOpenRouter(key, turns, image, referer, system) {
 }
 
 module.exports = async function handler(req, res) {
-  const orKey = process.env.OPENROUTER_API_KEY, key = process.env.GEMINI_API_KEY;
+  const orKey = process.env.OPENROUTER_API_KEY;
   // Buka /api/chat di browser untuk cek status server (tidak menampilkan key).
   if (req.method === 'GET') {
     // Diagnostik hanya kalau ?key= cocok dengan CHECK_KEY (env). Tanpa itu, jangan bocorkan penyedia/model.
     const ck = process.env.CHECK_KEY;
     if (!ck || String((req.query && req.query.key) || '') !== ck) return res.status(200).json({ server: 'faisal-ai' });
-    return res.status(200).json({ server: 'faisal-ai', versi: 5, login: L.enabled(), penyedia: orKey ? 'openrouter' : key ? 'gemini' : 'belum diatur', key_terbaca: !!(orKey || key), model: orKey ? OR_MODELS : key ? MODEL : null });
+    return res.status(200).json({ server: 'faisal-ai', versi: 5, login: L.enabled(), penyedia: orKey ? 'openrouter' : 'belum diatur', key_terbaca: !!orKey, model: orKey ? OR_MODELS : null });
   }
   if (req.method !== 'POST') return bad(res, 405, 'Gunakan POST.');
-  if (!orKey && !key) return bad(res, 500, 'Server belum diatur: OPENROUTER_API_KEY kosong.');
+  if (!orKey) return bad(res, 500, 'Server belum diatur: OPENROUTER_API_KEY kosong.');
 
   const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || (req.socket && req.socket.remoteAddress) || 'x').trim();
   // Batas per IP dibuat lebih longgar (banyak orang bisa satu IP operator); batas ketat per akun ada setelah login.
@@ -169,7 +147,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const referer = req.headers && (req.headers.origin || (req.headers.host ? 'https://' + req.headers.host : ''));
-    const out = orKey ? await viaOpenRouter(orKey, c.turns, c.image, referer) : await viaGemini(key, c.turns, c.image);
+    const out = await viaOpenRouter(orKey, c.turns, c.image, referer);
     if (!out.ok) {
       console.error('AI error', out.status, JSON.stringify(out.data));
       const raw = out.data && out.data.error;
@@ -177,7 +155,7 @@ module.exports = async function handler(req, res) {
       const info = out.status + (msg ? ': ' + msg : '');
       if (out.status === 402) return bad(res, 502, 'Kredit OpenRouter habis atau belum ada. (' + info + ')');
       if (out.status === 429) return bad(res, 429, 'Jatah lagi habis atau terlalu ramai. Coba lagi sebentar lagi. (' + info + ')');
-      if (out.status === 401 || out.status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) return bad(res, 502, 'API key ditolak. Cek key di pengaturan server. (' + info + ')');
+      if (out.status === 401 || out.status === 403 || /API key not valid|invalid api key|No auth credentials/i.test(msg)) return bad(res, 502, 'API key ditolak. Cek key di pengaturan server. (' + info + ')');
       if (c.image) return bad(res, 502, 'Fotonya belum bisa dibaca. Coba tanpa foto atau foto lain. (' + info + ')');
       return bad(res, 502, 'Faisal lagi tidak bisa menjawab. (' + info + ')');
     }
@@ -198,7 +176,7 @@ module.exports = async function handler(req, res) {
 // Dipakai api/assist.js (fitur Faisal di dalam obrolan teman): satu kali tanya, tanpa foto.
 // system (opsional): aturan khusus tugas. Kalau kosong dipakai kepribadian Faisal lengkap.
 module.exports.ask = async function (turns, referer, system) {
-  const orKey = process.env.OPENROUTER_API_KEY, key = process.env.GEMINI_API_KEY;
-  if (!orKey && !key) return { ok: false, status: 500, data: { error: { message: 'Server AI belum diatur' } } };
-  return orKey ? viaOpenRouter(orKey, turns, null, referer, system) : viaGemini(key, turns, null, system);
+  const orKey = process.env.OPENROUTER_API_KEY;
+  if (!orKey) return { ok: false, status: 500, data: { error: { message: 'Server AI belum diatur' } } };
+  return viaOpenRouter(orKey, turns, null, referer, system);
 };

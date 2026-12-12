@@ -1,7 +1,7 @@
 // Fungsi bersama untuk server Faisal AI: cek login (Firebase) dan kuota pemakaian (Firestore).
 // Semua rahasia ada di environment variable Vercel, tidak pernah dikirim ke browser.
 // Batas per paket. Kata dihitung dari balasan AI saja. Foto reset tiap 00.00 WIB, kata reset 3 jam setelah mulai terpakai.
-// gen = jatah generate gambar per hari (reset 00.00 WIB). Tiap gambar berbayar sekitar $0,034 di Gemini, jadi jatah sengaja kecil. Ubah angkanya di sini.
+// gen = jatah generate gambar per hari (reset 00.00 WIB). Model gratis OpenRouter punya batas harian sendiri dan model berbayar memakai kredit, jadi jatah sengaja kecil. Ubah angkanya di sini.
 const PLANS = { free: { words: 300, photos: 4, tts: 2, tts_sec: 7, gen: 2 }, pro: { words: 3200, photos: 50, tts: 15, tts_sec: 20, gen: 8 } };
 const LIMITS = PLANS.free;
 const WORD_WINDOW = 3 * 60 * 60 * 1000;
