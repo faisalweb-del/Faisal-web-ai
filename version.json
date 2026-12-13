@@ -1,8 +1,10 @@
 {
- "latest": "1.3",
+ "latest": "1.4",
  "download": "",
  "force": false,
  "notes": [
+  "Menu titik tiga lebih ringkas: 6 pilihan utama + \"Lainnya\" untuk sisanya",
+  "Ukuran tampilan menyesuaikan kepadatan layar HP (bar, ikon, area sentuh, menu)",
   "Pengaturan baru: 8 kategori, pencarian, toggle ON/OFF, dan submenu ala aplikasi chat profesional",
   "Hapus background jalan di latar belakang: halaman tidak terkunci dan jauh lebih cepat",
   "Generate gambar dan wallpaper lewat OpenRouter (model gratis tersedia)",

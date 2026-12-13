@@ -1495,6 +1495,23 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 <link rel="stylesheet" href="polish.css?v=1">
 <link rel="stylesheet" href="glass.css?v=1">
 <link rel="stylesheet" href="settings.css?v=1">
+<link rel="stylesheet" href="density.css?v=1">
+<script>
+/* Kepadatan layar: --u dari lebar layar dalam CSS px (dp), batas 0.90 sampai 1.08. Tidak mengunci angka DPI. */
+(function () {
+  var r = document.documentElement, t = 0;
+  function calc() {
+    var sw = Math.min(screen.width || 360, screen.height || 360), dpw = Math.min(sw, window.innerWidth || sw);
+    var u = Math.max(0.9, Math.min(1.08, dpw / 360));
+    r.style.setProperty('--u', u.toFixed(3));
+    r.setAttribute('data-dens', dpw < 340 ? 'xs' : (dpw < 375 ? 's' : (dpw < 430 ? 'm' : 'l')));
+  }
+  calc();
+  function later() { clearTimeout(t); t = setTimeout(calc, 120); }
+  addEventListener('resize', later); addEventListener('orientationchange', later);
+})();
+</script>
+
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="img/pm-512.png" alt="" width="132" height="132"><b>Partical Message</b></div>
@@ -6263,10 +6280,40 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   setInterval(stickTick, 250);
   setTimeout(stickSync, 1200);
   var hm = $('#home-menu'), hmBtn = $('#home-more');
-  function hmItem(label, fn) { var b = el('button', '', label); b.type = 'button'; b.addEventListener('click', function () { hm.hidden = true; hmBtn.setAttribute('aria-expanded', 'false'); fn(); }); hm.appendChild(b); }
-  hmItem('Alat seru', openTools); hmItem('Pengingat', openRem); hmItem('Pencapaian', openAch); hmItem('Mode jangan ganggu', dndToggle); hmItem('Ajak teman', inviteFriends); hmItem('Catatan saya', openNotes); hmItem('Folder chat', foldManage); hmItem('Tandai semua dibaca', readAll); hmItem('Pesan berbintang', showStarred); hmItem('Akun saya', openAcct); hmItem('Pengaturan', openSettings);
-  hmBtn.addEventListener('click', function (e) { e.stopPropagation(); hm.hidden = !hm.hidden; hmBtn.setAttribute('aria-expanded', hm.hidden ? 'false' : 'true'); });
-  homeEl.addEventListener('click', function () { hm.hidden = true; hmBtn.setAttribute('aria-expanded', 'false'); });
+  /* Menu titik tiga: halaman 1 berisi yang paling sering dipakai, halaman 2 sisanya. Kesebelas pilihan lama tetap ada dengan fungsi yang sama persis. */
+  var HM_MAIN = [['Tandai semua dibaca', readAll], ['Pesan berbintang', showStarred], ['Catatan saya', openNotes], ['Ajak teman', inviteFriends], ['Akun saya', openAcct], ['Pengaturan', openSettings]];
+  var HM_MORE = [['Alat seru', openTools], ['Pengingat', openRem], ['Pencapaian', openAch], ['Mode jangan ganggu', dndToggle], ['Folder chat', foldManage]];
+  var hmAnchor = null;
+  hm.setAttribute('role', 'menu');
+  function hmClose() { hm.hidden = true; hmBtn.setAttribute('aria-expanded', 'false'); }
+  function hmPlace() {
+    var a = hmAnchor || hmBtn, ar = a.getBoundingClientRect(), op = hm.offsetParent || homeEl, pr = op.getBoundingClientRect();
+    var top = Math.max(4, Math.round(ar.bottom - pr.top - 8));
+    hm.style.top = top + 'px'; hm.style.right = Math.max(8, Math.round(pr.right - ar.right) + 2) + 'px'; hm.style.left = 'auto';
+    hm.style.maxHeight = Math.max(160, Math.round(pr.height - top - 12)) + 'px';   // tidak pernah melewati batas layar; kalau pendek bisa digulir
+  }
+  function hmRender(page, dir) {
+    hm.replaceChildren();
+    (page ? HM_MORE : HM_MAIN).forEach(function (it) {
+      var b = el('button', 'hm-it', it[0]); b.type = 'button'; b.setAttribute('role', 'menuitem');
+      b.addEventListener('click', function () { hmClose(); it[1](); });
+      hm.appendChild(b);
+    });
+    var sw = el('button', 'hm-sw', page ? 'Kembali' : 'Lainnya'); sw.type = 'button'; sw.setAttribute('role', 'menuitem');
+    if (page) sw.insertBefore(el('span', '', '‹'), sw.firstChild); else sw.appendChild(el('span', '', '›'));   // Kembali: panah di kiri; Lainnya: panah di kanan
+    sw.addEventListener('click', function (e) { e.stopPropagation(); hmRender(page ? 0 : 1, page ? -1 : 1); });   // stopPropagation: klik di dalam menu tidak boleh menutupnya
+    hm.appendChild(sw);
+    hm.dataset.pg = page ? '1' : '0';
+    if (dir) { hm.dataset.dir = dir > 0 ? 'f' : 'b'; hm.classList.remove('swap'); void hm.offsetWidth; hm.classList.add('swap'); } else hm.classList.remove('swap');
+    if (!hm.hidden) hmPlace();
+  }
+  function hmToggle(anchor) {
+    if (!hm.hidden) { hmClose(); return; }
+    hmAnchor = anchor || hmBtn; hmRender(0, 0); hm.hidden = false; hmBtn.setAttribute('aria-expanded', 'true'); hmPlace();
+  }
+  window.addEventListener('resize', function () { if (!hm.hidden) hmPlace(); });
+  hmBtn.addEventListener('click', function (e) { e.stopPropagation(); hmToggle(hmBtn); });
+  homeEl.addEventListener('click', hmClose);
   $('#home-q').addEventListener('input', renderPm);
   /* ---------- navigasi bawah, halaman Fitur, Profil ---------- */
   var navBtns = homeEl.querySelectorAll('.home-nav button');
@@ -6278,7 +6325,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (t === 'feat') { renderFeat(); ctRefresh(); } if (t === 'chat') renderPm(); if (t === 'upd') { renderUpd(); loadStatus(true); } if (t === 'spot') { renderSpot(); loadSpot(true); }
   }
   navBtns.forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab); }); });
-  $('#feat-more').addEventListener('click', function (e) { e.stopPropagation(); hm.hidden = !hm.hidden; });
+  $('#feat-more').addEventListener('click', function (e) { e.stopPropagation(); hmToggle(e.currentTarget); });
   $('#home-cam').addEventListener('click', function () { hideHome(); var pb = $('#chat-photo-btn'); if (pb) pb.click(); });
   function ico(p) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   function featRow(box, icon, title, sub, fn) {

@@ -1,6 +1,16 @@
-# Daftar perubahan (versi 1.3 / package 2.3.0)
+# Daftar perubahan (versi 1.4 / package 2.4.0)
 
-## Baru dan diperbaiki
+## Baru di 1.4: kepadatan layar dan menu titik tiga
+- **Ukuran mengikuti kepadatan layar** (`density.css` + skrip kecil di `<head>`): variabel `--u` dihitung dari lebar layar dalam CSS px (dp), dibatasi 0,90 sampai 1,08.
+  Contoh: layar 720 px di DPI 360 = 320 dp -> `--u` 0,90; 360 dp -> 1,00; 393 dp ke atas -> 1,08. Tidak ada angka DPI yang dikunci dan isi pesan/teks chat tidak diskalakan.
+  Dipakai untuk "kerangka" saja: bar atas dan bawah, ikon, kolom cari, chip, avatar daftar chat, header percakapan, FAB, Pengaturan, dan menu. Area sentuh tidak pernah di bawah 44 px.
+  Ada penyesuaian layar sempit (< 340 dp) dan landscape (label nav disembunyikan, menu bisa digulir). Tidak ada elemen yang dikunci ke angka tertentu.
+- **Menu titik tiga dua halaman**: halaman 1 berisi 6 pilihan yang paling sering dipakai (Tandai semua dibaca, Pesan berbintang, Catatan saya, Ajak teman, Akun saya, Pengaturan) + "Lainnya".
+  "Lainnya" mengganti isi popup dengan 5 pilihan sisanya (Alat seru, Pengingat, Pencapaian, Mode jangan ganggu, Folder chat) dan tombolnya jadi "Kembali"; "Kembali" mengembalikan halaman 1 tanpa menutup popup.
+  Kesebelas pilihan lama tetap ada dan memanggil fungsi aslinya. Popup gelap bersih, lebar menyesuaikan isi (±55% layar), posisi diukur dari tombol pemicunya dan selalu di dalam layar (bisa digulir bila layar pendek).
+  Dua pemicu (titik tiga di Chat dan di Temukan) memakai menu yang sama. Transisi 160 ms tanpa blur. Selalu mulai dari halaman 1 saat dibuka.
+
+## Baru dan diperbaiki (1.3)
 1. **Animasi dan performa**: daftar chat tidak lagi berkedip tiap sinkron (dulu setiap baris memutar animasi masuk berulang); chip reaksi hanya beranimasi saat baru;
    pesan masuk/keluar geser tipis tanpa pantulan; shimmer skeleton pakai transform (GPU); animasi berat (wallpaper Pro, orb) berhenti saat scroll atau app di latar;
    `overscroll-behavior` mencegah tarik-untuk-muat-ulang tak sengaja; landing page di bawah layar chat tidak dirender; gambar landing lazy; font Google tidak memblokir render;
