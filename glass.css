@@ -124,3 +124,13 @@ body.glass .pt-form button.pt-send, body.glass.wc .pt-form button.pt-send {
 body.glass.glass-lite { --g-blur: blur(8px); }
 body.glass.glass-lite .ct-fab, body.glass.glass-lite .home-search input, body.glass.glass-lite .home-chips button,
 body.glass.glass-lite .pt-form textarea, body.glass.glass-lite .pt-form button, body.glass.glass-lite .ct-head button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Tahap 2: lensa membiaskan isi di belakangnya, tepi berpendar, kilau lengkung (mengikuti video referensi) ---------- */
+body.glass .glass-lens { box-shadow: inset 0 1px 1px rgba(255,255,255,.6), inset 2px 0 3px -1px rgba(255,120,80,.40), inset -2px 0 3px -1px rgba(80,140,255,.48), inset 0 -8px 14px rgba(255,255,255,.07), 0 4px 16px rgba(0,0,0,.20); }
+body.glass .glass-lens::after { content: ''; position: absolute; left: 12%; right: 12%; top: 3px; height: 34%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0)); pointer-events: none; }
+body.glass.glass-refr .glass-lens {
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  -webkit-backdrop-filter: url(#glass-refr) saturate(165%) brightness(1.08); backdrop-filter: url(#glass-refr) saturate(165%) brightness(1.08);
+}
+/* kilau atas pada tombol bulat dan FAB (tanpa blur tambahan) */
+body.glass .pt-form button.pt-ic, body.glass .pt-form button.pt-mic, body.glass .pt-form button.pt-send, body.glass .ct-fab { background-image: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%) !important; }

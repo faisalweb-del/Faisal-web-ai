@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#1B2A6B",
-  "theme_color": "#1B2A6B",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
   "categories": [
     "social",
     "communication"

@@ -1,8 +1,15 @@
 {
- "latest": "1.4",
+ "latest": "1.5",
  "download": "",
  "force": false,
  "notes": [
+  "Header chat ala WhatsApp, tidak bisa di-zoom, foto kontak terlindungi (kartu pratinjau + layar penuh)",
+  "Tampilan: kategori chat, info kontak, dan tab Saya dirapikan; tombol Akun saya; warna status bar mengikuti tema",
+  "Liquid Glass lebih realistis: lensa membiaskan isi, tepi berpendar, kilau kaca",
+  "Balasan Faisal kadang berupa VN (acak, sekitar 30%), tersimpan dan bisa diputar lagi",
+  "Update aplikasi dengan progres unduhan sebenarnya",
+  "Foto pap dari Faisal tersimpan permanen",
+  "Generate wallpaper: penyebab error ditampilkan jelas",
   "Menu titik tiga lebih ringkas: 6 pilihan utama + \"Lainnya\" untuk sisanya",
   "Ukuran tampilan menyesuaikan kepadatan layar HP (bar, ikon, area sentuh, menu)",
   "Pengaturan baru: 8 kategori, pencarian, toggle ON/OFF, dan submenu ala aplikasi chat profesional",
@@ -59,5 +66,9 @@
   "Kustomisasi lanjutan (17 pilihan), statistik, cadangan data",
   "Alat seru: kalkulator, bagi tagihan, konverter, game, jurnal mood, dll",
   "Animasi emoji saat dikirim, tampilan baru info kontak, pesan suara, dan telepon berwarna"
- ]
+ ],
+ "needs": {
+  "vn": "1.5",
+  "glass2": "1.5"
+ }
 }

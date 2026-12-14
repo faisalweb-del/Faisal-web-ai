@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Partical Message</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Partical Message: chat dengan teman dan Faisal AI, kirim foto, video, dan pesan suara. Ada juga alat HD-kan foto dan slider sebelum/sesudah.">
@@ -10,7 +10,7 @@
 <meta property="og:description" content="Chat dengan teman dan Faisal AI, grup, status, dan saluran.">
 <meta property="og:image" content="img/pm-512.png">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1B2A6B">
+<meta name="theme-color" content="#0B0F17">
 <link rel="icon" type="image/png" href="img/pm-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/pm-512.png">
@@ -462,7 +462,7 @@ footer p { max-width: 62ch; }
 .lb-close:hover { background: rgba(255,255,255,0.24); }
 img[src$="faisal-192.jpg"], img[src$="faisal-512.jpg"] { border-radius: 50%; object-fit: cover; }
 .pap-wrap { display: block; max-width: 260px; border-radius: 14px; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.pap-wrap canvas { display: block; width: 100%; height: auto; pointer-events: none; }
+.pap-wrap canvas, .pap-wrap img { display: block; width: 100%; height: auto; pointer-events: none; }
 
 /* pemutar VN */
 .vn { display: flex; align-items: center; gap: 10px; width: min(300px, 100%); min-width: min(220px, 100%); max-width: 100%; margin-top: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: rgba(124, 152, 255, .14); border: 1px solid var(--line); white-space: normal; box-sizing: border-box; }
@@ -1493,7 +1493,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 .fcard i { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-style: normal; font-size: 26px; border-radius: 8px; background: rgba(255,255,255,.55); } .fc-tx { min-width: 0; } .fc-tx b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fc-tx small { opacity: .6; font-size: 12px; }
 </style>
 <link rel="stylesheet" href="polish.css?v=1">
-<link rel="stylesheet" href="glass.css?v=1">
+<link rel="stylesheet" href="glass.css?v=2">
+<link rel="stylesheet" href="uifix.css?v=2">
 <link rel="stylesheet" href="settings.css?v=1">
 <link rel="stylesheet" href="density.css?v=1">
 <script>
@@ -2959,7 +2960,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       clearInterval(prog); work.remove();
       if (d && d.usage) setUsage(d.usage);
       if (r.status === 401) { showLogin(); return; }
-      if (!r.ok || !d || !d.data) { say2((d && d.error) || (r.status === 404 ? 'Server belum yang terbaru. Upload api/imagine.js ke GitHub.' : 'Gagal bikin gambarnya. Coba lagi sebentar ya.')); return; }
+      if (!r.ok || !d || !d.data) { say2(((d && d.error) ? d.error + (d.detail ? '\n' + d.detail : '') : '') || (r.status === 404 ? 'Server belum yang terbaru. Upload api/imagine.js ke GitHub.' : 'Gagal bikin gambarnya. Coba lagi sebentar ya.')); return; }
       var blob = b64Blob(d.data, d.mime), left = d.usage && d.usage.gen_max != null ? Math.max(0, d.usage.gen_max - d.usage.gen) : null;
       var extra = [];
       if (it.ratio === '9:16') extra.push(['Jadikan wallpaper chat', function () { wpSetBlob(blob); }]);
@@ -3344,6 +3345,9 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       var ph = r.img && map[r.img], el;
       if (r.t === 'me') { el = addMsg('me', r.text, '', ph ? URL.createObjectURL(ph.blob) : null); if (r.reply) paintReply(el, r.reply); }
       else if (r.t === 'res' && ph) el = addResult(ph.blob, r.text, { alt: r.alt || 'Hasil dari Faisal', cut: r.cut, name: r.name || 'faisal.png' });
+      else if (r.t === 'pap' && ph) { var pim = document.createElement('img'); pim.alt = 'Pap dari Faisal'; pim.src = URL.createObjectURL(ph.blob); el = papNode(pim, r.text || ''); logEl.appendChild(el); }
+      else if (r.t === 'pap') el = addMsg('bot', '📷 ' + (r.text || 'Pap') + ' (foto tersimpan di perangkat lain)');
+      else if (r.t === 'bot' && r.vn) { el = addMsg('bot', ''); vnOpen(el, null, r.text, false); } /* VN dimuat ulang dari cache suara */
       else el = addMsg('bot', r.text);
       linkRec(r, el);
     });
@@ -3357,7 +3361,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   async function delChat(id) {
     if (!confirm('Hapus obrolan ini? Foto hasil di folder "Hasil foto anda" tetap aman.')) return;
     var all = await dbAll('photos');
-    all.filter(function (x) { return x.chat === id && x.kind === 'in'; }).forEach(function (x) { dbDel('photos', x.id); });
+    all.filter(function (x) { return x.chat === id && (x.kind === 'in' || x.kind === 'pap'); }).forEach(function (x) { dbDel('photos', x.id); });
     await dbDel('chats', id); syncDelete(id);
     if (cur && cur.id === id) { cur = null; if (!busy) newChat(); }
     refreshList();
@@ -3475,6 +3479,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   $('#adm-free').addEventListener('click', function () { admCall('free'); });
   $('#acct-out').addEventListener('click', async function () {
     await flushSave();
+    try { Object.keys(localStorage).filter(function (k) { return k.indexOf('fz-mc-') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} /* hapus cache pesan teman saat keluar akun */
     if (auth.fb) { try { await auth.fb.auth().signOut(); } catch (e) {} }
     try { if (call.on) endCall(''); } catch (e) {}
     stopSpeak(); closeDrawer(); closeSheets();
@@ -3500,8 +3505,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       im.src = u;
     });
   }
-  async function askBackend(pic) {
-    var t = turns.slice(-12), body = { turns: t };
+  async function askBackend(pic, fast) {
+    var t = turns.slice(fast ? -8 : -12), body = { turns: t }; if (fast) body.fast = true;
     if (pic) body.image = { media_type: 'image/jpeg', data: await shrink(pic) };
     var r = await fetch(API, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(body) });
     var d = null; try { d = await r.json(); } catch (e) {}
@@ -3509,7 +3514,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (!r.ok) { var er = new Error((d && d.error) || 'gagal'); er.status = r.status; er.code = d && d.code; throw er; }
     return d;
   }
-  async function respond(q, pic) {
+  async function respond(q, pic, fast) {
     var n0 = turns.length;
     setBusy(true);
     var bubble = addThinking(''); lastBotEl = bubble;
@@ -3549,7 +3554,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     }
     if (!done && !sampleFn && !backendDead) {
       try {
-        var bd = await askBackend(pic);
+        var bd = await askBackend(pic, fast);
         setBubble(bubble, bd.text); turns.push({ role: 'assistant', content: bd.text }); done = true;
         if (bd.truncated) addMsg('bot', 'Jawabanku terpotong. Coba tanya yang lebih spesifik.', 'err');
       } catch (e) {
@@ -3615,6 +3620,20 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       im.src = src;
     });
   }
+  function papNode(media, cap) {
+    var d = document.createElement('div'); d.className = 'msg bot';
+    var w = document.createElement('span'); w.className = 'pap-wrap';
+    w.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    media.draggable = false; w.appendChild(media); d.appendChild(w); d.appendChild(document.createTextNode(cap));
+    return d;
+  }
+  function recPap(blob, cap, el) { /* simpan foto pap permanen (IndexedDB) supaya tidak jadi teks setelah aplikasi dibuka ulang */
+    if (restoring || !blob) return null;
+    var c = ensureChat(), id = 'q' + uidn(), r = { t: 'pap', text: cap, img: id, ts: Date.now() };
+    c.recs.push(r); linkRec(r, el);
+    dbPut('photos', { id: id, uid: myUid(), kind: 'pap', blob: blob, created: Date.now(), chat: c.id }).then(persist, persist);
+    return r;
+  }
   async function sendPap() {
     setBusy(true);
     var b = addThinking('');
@@ -3632,14 +3651,12 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
           var cv = await papCanvas('img/pap/' + f);
           papLast = f; papInc(); ok = true;
           b.remove();
-          var d = document.createElement('div'); d.className = 'msg bot';
-          var w = document.createElement('span'); w.className = 'pap-wrap';
-          w.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-          w.appendChild(cv); d.appendChild(w);
           var caps = ['Nih, jangan disebar ya 😘', 'Nih pap-nya, ganteng kan 🗿', 'Nih. Jangan di-screenshot, awas ya 😠', 'Tadaa 🤭 Simpen sendiri aja ya'];
-          d.appendChild(document.createTextNode(caps[Math.floor(Math.random() * caps.length)]));
-          logEl.appendChild(d); scrollLog();
-          recBot('(Faisal mengirim pap)');
+          var cap = caps[Math.floor(Math.random() * caps.length)];
+          var pb = await new Promise(function (res) { try { cv.toBlob(res, 'image/jpeg', 0.88); } catch (e) { res(null); } });
+          var pd = papNode(cv, cap);
+          logEl.appendChild(pd); scrollLog();
+          if (!recPap(pb, cap, pd)) recBot('(Faisal mengirim pap)', pd);
         } catch (e) { msg = 'Fotonya gagal kebuka. Coba lagi bentar 😒'; }
       }
     }
@@ -3681,10 +3698,10 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (opts.call) content += '\n[Lagi telepon suara: jawab singkat 1 sampai 2 kalimat, tanpa daftar, tanpa emoji.]';
     turns.push({ role: 'user', content: content });
     var qk = (!pic && !rp && !opts.call) ? qaKey(text) : null, qh = qk ? qaGet(qk) : null, p;
-    if (qh) { turns.push({ role: 'assistant', content: qh }); lastBotEl = addMsg('bot', qh); p = Promise.resolve(qh); } else p = respond(text, pic && pic.blob);
+    if (qh) { turns.push({ role: 'assistant', content: qh }); lastBotEl = addMsg('bot', qh); p = Promise.resolve(qh); } else p = respond(text, pic && pic.blob, !!opts.call);
     p.then(function (rep) {
       if (rep && qk && !qh) qaSet(qk, rep);
-      if (rep) { recBot(rep, lastBotEl); decorateLast(rep); }
+      if (rep) { var rr = recBot(rep, lastBotEl); decorateLast(rep); if (rr && !opts.call && !opts.voice && vnMix(rep)) rr.vn = 1; }
       if (opts.voice && !opts.call && vstate.auto && rep) {
         var le = logEl.lastElementChild, lb = le && le.querySelector('.speak-btn');
         if (lb) vnOpen(le, lb, rep, true); else speak(rep);
@@ -3729,6 +3746,19 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   var vstate = { preset: 'santai', auto: true };
   try { var sv = JSON.parse(localStorage.getItem('fz-voice') || 'null'); if (sv && typeof sv === 'object') { vstate.preset = sv.preset || 'santai'; vstate.auto = sv.auto !== false; } } catch (e) {}
   function saveV() { try { localStorage.setItem('fz-voice', JSON.stringify(vstate)); } catch (e) {} }
+  /* Emosi Faisal: dideteksi dari isi balasan, lalu dikirim sebagai arahan gaya (intonasi, tempo, jeda, tekanan) ke Gemini TTS. */
+  var EMO = {
+    marah: { re: /😡|🤬|😤|\b(marah|kesel|kesal|emosi|apaan sih|bacot|sialan|ngeselin)\b/i, st: 'angry young guy, firm sharp voice, clipped fast pace, hard emphasis on key words, short tense pauses, not shouting' },
+    ngambek: { re: /😒|🙄|😠|\b(ngambek|terserah|serah lu|bodo amat|bodoamat|males|dih|jangan serakah|huh)\b/i, st: 'sulky grumpy young guy, flat annoyed tone, drawn out words, small sigh before speaking, slower pace' },
+    sedih: { re: /😢|😭|🥺|😞|😔|\b(sedih|kangen|kecewa|nggak tega|gak tega|maaf banget|capek banget)\b/i, st: 'sad soft young guy, low quiet voice, slow pace, long pauses between phrases, slightly breaking voice' },
+    bercanda: { re: /😂|🤣|😆|😏|🗿|\b(wkwk\w*|haha\w*|hehe\w*|awokawok|canda|bercanda|lol)\b/i, st: 'playful teasing young guy, mischievous smirk in the voice, light chuckle, exaggerated emphasis, bouncy rhythm' },
+    senang: { re: /😊|😄|😁|🥳|🎉|🤩|\b(senang|seneng|asik|asyik|mantap|keren|yeay|yey|akhirnya|selamat|makasih|terima kasih)\b/i, st: 'cheerful excited young guy, bright upbeat tone, smiling voice, quicker pace, rising intonation' }
+  };
+  function emoOf(text) { var t = String(text || ''); for (var k in EMO) if (EMO[k].re.test(t)) return k; return /[!]{2,}/.test(t) ? 'senang' : (t.length < 70 ? 'santai' : 'biasa'); }
+  function emoPreset(text) {
+    var b = presetObj(), k = emoOf(text), st = EMO[k] ? EMO[k].st : (k === 'biasa' ? 'neutral conversational young guy, even and clear, natural pauses' : 'relaxed casual chatty young guy, natural slang, slightly lazy pace');
+    return { id: b.id, name: b.name, voice: b.voice, rate: b.rate, emo: k, style: (b.style && b.style !== 'young casual guy' && b.style !== 'young friendly guy' && b.style !== 'young energetic guy' ? b.style + ', ' : '') + st };
+  }
   function presetObj() { return PRESETS.filter(function (p) { return p.id === vstate.preset; })[0] || PRESETS[0]; }
   var voices = [];
   function loadVoices() { try { voices = synth ? synth.getVoices() : []; } catch (e) { voices = []; } }
@@ -3762,7 +3792,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     var ck = null; try { if (window.caches) { ck = '/__tts/' + (function (z) { var h = 5381; for (var i = 0; i < z.length; i++) h = ((h << 5) + h + z.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + z.length; })(k); var hit = await caches.match(ck); if (hit) { var bl = await hit.blob(); var u0 = URL.createObjectURL(bl); audioCache[k] = u0; return u0; } } } catch (e) { ck = null; }
     var r, d = null;
     for (var tryN = 0; tryN < 2; tryN++) {
-      r = await fetch('/api/tts', { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ text: chunk, voice: p.voice, style: p.style }) });
+      r = await fetch('/api/tts', { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ text: chunk, voice: p.voice, style: p.style, emo: p.emo }) });
       d = null; try { d = await r.json(); } catch (e) {}
       if (r.ok || (r.status !== 429 && r.status !== 502)) break;
       await new Promise(function (ok) { setTimeout(ok, 1800); });
@@ -3799,11 +3829,12 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       })();
     });
   }
-  async function speak(text) {
+  async function speak(text, o) {
     var t = cleanForSpeech(text);
     if (!t) return;
     stopSpeak();
-    var tok = speakTok, pro = !!(auth.usage && auth.usage.plan === 'pro'), chunks = [t.slice(0, pro ? 300 : 130)], p = presetObj(), jobs = [];
+    var tok = speakTok, pro = !!(auth.usage && auth.usage.plan === 'pro'), chunks = [t.slice(0, pro ? 300 : 130)], p = emoPreset(t), jobs = [];
+    if (o && o.call && chunks[0].length > 60) { var m1 = /^(.{12,90}?[.!?…])\s+(\S.*)$/.exec(chunks[0]); if (m1) chunks = [m1[1], m1[2]]; } /* telepon: kalimat pertama diproses duluan, sisanya disiapkan sambil diputar */
     function job(i) {
       if (i >= chunks.length) return null;
       if (!jobs[i]) { jobs[i] = fetchTts(chunks[i], p); jobs[i].catch(function () {}); }
@@ -3874,7 +3905,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function decodeBuf(ctx, ab) { return new Promise(function (res, rej) { try { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); } catch (e) { rej(e); } }); }
   async function vnBuild(text) {
     var ctx = vnContext(); if (!ctx) throw new Error('noctx');
-    var chunks = chunkText(text.slice(0, 600)), p = presetObj();
+    var chunks = chunkText(text.slice(0, 600)), p = emoPreset(text);
     var bufs = await Promise.all(chunks.map(async function (c) {
       var url = await fetchTts(c, p);
       var ab = await (await fetch(url)).arrayBuffer();
@@ -4007,6 +4038,18 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   }
 
   /* tombol dengar di balasan Faisal */
+  /* 30% balasan jadi VN (acak), 70% teks. Teks disembunyikan saat VN. Limit VN habis / fitur butuh versi baru / balasan panjang -> tetap teks. */
+  function vnMix(rep) {
+    var le = logEl.lastElementChild; if (!le || !le.classList.contains('bot') || le.classList.contains('err')) return false;
+    var u = auth.usage || {};
+    if (ttsOff || !auth.on || !(u.tts_max > 0) || (u.tts || 0) >= u.tts_max) return false;
+    if (window.__featureOk && !window.__featureOk('vn')) return false;
+    if (rep.length > 280 || /```|https?:\/\/|^\s*(?:[-*]|\d+[.)])\s/m.test(rep)) return false;
+    if (Math.random() >= 0.3) return false;
+    var sb = le.querySelector('.speak-btn');
+    for (var n = le.firstChild; n;) { var nx = n.nextSibling; if (n.nodeType === 3) le.removeChild(n); n = nx; }
+    vnOpen(le, sb, rep, true); return true;
+  }
   function decorateLast(text) {
     var el = logEl.lastElementChild;
     if (!el || !el.classList.contains('bot') || el.classList.contains('err') || el.querySelector('.speak-btn') || el.querySelector('.vn')) return;
@@ -4253,7 +4296,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   chatEl.appendChild(sheet);
   var sBody = sheet.querySelector('.ct-body');
   var view = el('div', 'ptview'); view.hidden = true;
-  view.innerHTML = '<div class="ct-head"><button type="button" class="back" aria-label="Kembali">‹</button><div class="ct-av"></div><strong><span class="nm"></span><small class="sb"></small></strong><button type="button" class="more" aria-label="Menu">⋮</button></div><div class="pt-menu" hidden></div><div class="pt-log" role="log"></div><form class="pt-form" autocomplete="off"><textarea rows="1" maxlength="1000" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea><button type="submit" aria-label="Kirim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
+  view.innerHTML = '<div class="ct-head"><button type="button" class="back" aria-label="Kembali"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ct-av"></div><strong><span class="nm"></span><small class="sb"></small></strong><button type="button" class="hsrch" aria-label="Cari di obrolan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button type="button" class="more" aria-label="Info kontak">⋮</button></div><div class="pt-menu" hidden></div><div class="pt-log" role="log"></div><form class="pt-form" autocomplete="off"><textarea rows="1" maxlength="1000" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea><button type="submit" aria-label="Kirim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
   chatEl.appendChild(view);
   var vLog = view.querySelector('.pt-log'), vTa = view.querySelector('textarea'), vMenu = view.querySelector('.pt-menu');
   bindLP(vLog);
@@ -4398,7 +4441,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (isIn('lock', c.id)) pre = '🔒 Obrolan terkunci';
     var dr = (!isIn('lock', c.id) && !act) ? draftOf(c.id) : '';
     var t2 = el('div', 'ct-tx'); t2.appendChild(nmb(el('b', '', dname(c)), c)); var sp0 = el('span'); if (dr) { sp0.appendChild(el('em', 'pm-draft', 'Draf: ')); sp0.appendChild(document.createTextNode(dr.slice(0, 60))); } else sp0.textContent = pre; t2.appendChild(sp0);
-    b.appendChild(mkAv(c)); b.appendChild(t2);
+    var avL = mkAv(c); avL.addEventListener('click', function (e) { var p = phGet(c.id); if (p && p.data && !isIn('lock', c.id)) { e.stopPropagation(); photoCard(c, p.data); } }); /* tekan foto di daftar chat -> kartu pratinjau terlindungi */
+    b.appendChild(avL); b.appendChild(t2);
     var mt = el('div', 'pm-meta'); if (c.lastMsg) mt.appendChild(el('small', '', timeOf(c.lastMsg.ts))); if (isMuted(c.id)) mt.appendChild(el('small', '', '🔇')); if (isIn('pin', c.id)) mt.appendChild(el('small', '', '📌')); var un = unreadOf(c); if (un && !act) mt.appendChild(el('span', 'ct-dot', typeof un === 'number' ? String(Math.min(un, 99)) : '')); b.appendChild(mt);
     b.addEventListener('click', function () { sheet.hidden = true; openThread(c); });
     return b;
@@ -4434,18 +4478,18 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     }
     if (q) rows = rows.filter(function (c) { return dname(c).toLowerCase().indexOf(q) >= 0; });
     rows.sort(function (a, b) { return (isIn('pin', b.id) ? 1 : 0) - (isIn('pin', a.id) ? 1 : 0) || byTime(a, b); });
-    if (!showArc && homeFilter === 'all' && (!q || 'faisal ai'.indexOf(q) >= 0)) {
-      var f = el('button', 'ct-item pmrow' + (!ct.thread ? ' on' : '')); f.type = 'button';
-      var av = el('img', 'pm-av'); av.src = 'img/faisal-192.jpg'; av.alt = '';
-      var tx = el('div', 'ct-tx'); tx.appendChild(el('b', '', 'Faisal AI')); tx.appendChild(el('span', '', 'Asisten AI · selalu di atas'));
-      f.appendChild(av); f.appendChild(tx);
-      f.addEventListener('click', function () { if (ct.thread) closeThread(); sheet.hidden = true; starSheet.hidden = true; setS.hidden = true; hideHome(); });
-      box.appendChild(f);
-    }
     if (!showArc && homeFilter === 'all' && !q && arcN) {
       var ar = el('button', 'ct-item pmrow'); ar.type = 'button';
       var at = el('div', 'ct-tx'); at.appendChild(el('b', '', 'Diarsipkan')); ar.appendChild(at); ar.appendChild(el('small', '', String(arcN)));
       ar.addEventListener('click', function () { showArc = true; renderPm(); }); box.appendChild(ar);
+    }
+    if (!showArc && homeFilter === 'all' && (!q || 'faisal ai'.indexOf(q) >= 0)) {
+      var f = el('button', 'ct-item pmrow' + (!ct.thread ? ' on' : '')); f.type = 'button';
+      var av = el('img', 'pm-av'); av.src = 'img/faisal-192.jpg'; av.alt = '';
+      var tx = el('div', 'ct-tx'); tx.appendChild(el('b', '', 'Faisal AI')); tx.appendChild(el('span', '', 'Asisten AI'));
+      f.appendChild(av); f.appendChild(tx);
+      f.addEventListener('click', function () { if (ct.thread) closeThread(); sheet.hidden = true; starSheet.hidden = true; setS.hidden = true; hideHome(); });
+      box.appendChild(f);
     }
     rows.forEach(function (c) { box.appendChild(pmRow(c)); });
     if (!rows.length && !(homeFilter === 'all' && !showArc && !q)) box.appendChild(el('p', 'home-empty', homeFilter === 'grup' ? 'Belum ada grup. Buka tab Status & Grup untuk bikin grup.' : homeFilter === 'kom' ? 'Fitur komunitas lagi disiapkan.' : homeFilter === 'fav' ? 'Belum ada favorit. Buka info kontak lalu pilih Tambah ke favorit.' : homeFilter === 'unread' ? 'Tidak ada pesan yang belum dibaca.' : q ? 'Tidak ada obrolan yang cocok.' : 'Kosong.'));
@@ -4622,11 +4666,35 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     ctxMenu.appendChild(mi(m.from === 'me' && !m.deleted ? 'Tarik pesan' : 'Hapus untuk saya', I_TRASH, function () { closeMsgMenu(function () { pmDelete(node); }); }, 'danger'));
   }
   function nearBottom() { return vLog.scrollHeight - vLog.scrollTop - vLog.clientHeight < 120; }
-  async function pollThread(first) {
+  /* Cache pesan per obrolan (40 terakhir, maks 12 obrolan): chat langsung tampil, server hanya dimintai yang baru (after/rts). */
+  function pmCk(c) { return 'fz-mc-' + myUid() + '-' + c.id; }
+  function pmCacheLoad(c) {
+    try {
+      var o = JSON.parse(localStorage.getItem(pmCk(c)) || 'null'); if (!o || o.v !== 1 || !Array.isArray(o.m) || !o.m.length) return false;
+      o.m.forEach(function (m) { addPm(m, false); });
+      ct.tlast = Math.max(ct.tlast || 0, o.t || 0); ct.rts = o.r || 0; vLog.scrollTop = vLog.scrollHeight;
+      return Object.keys(ct.tids).length > 0;
+    } catch (e) { return false; }
+  }
+  var pmSaveT = 0;
+  function pmCacheSave(c) {
+    clearTimeout(pmSaveT);
+    pmSaveT = setTimeout(function () {
+      try {
+        if (ct.thread !== c) return;
+        var ms = Object.keys(ct.tids).map(function (k) { return ct.tids[k]; }).filter(function (n) { return n._m && n._m.id && !n.classList.contains('sending'); }).map(function (n) { return n._m; }).sort(function (a, b) { return a.ts - b.ts; }).slice(-40);
+        var js = JSON.stringify({ v: 1, t: ct.tlast, r: ct.rts || 0, m: ms }); if (js.length > 150000) return;
+        var ik = 'fz-mc-idx-' + myUid(), idx = JSON.parse(localStorage.getItem(ik) || '[]').filter(function (x) { return x !== c.id; }); idx.push(c.id);
+        while (idx.length > 12) localStorage.removeItem('fz-mc-' + myUid() + '-' + idx.shift());
+        localStorage.setItem(pmCk(c), js); localStorage.setItem(ik, JSON.stringify(idx));
+      } catch (e) {}
+    }, 700);
+  }
+  async function pollThread(first, warm) {
     var c = ct.thread; if (!c || document.hidden) return;
     if (ct.polling) return; ct.polling = true;
     try {
-      var d = await capi({ op: 'msgs', id: c.id, after: first ? 0 : ct.tlast, rts: first ? 0 : (ct.rts || 0) });
+      var d = await capi({ op: 'msgs', id: c.id, after: (first && !warm) ? 0 : ct.tlast, rts: (first && !warm) ? 0 : (ct.rts || 0) });
       if (ct.thread !== c) return;
       var stick = first || nearBottom(), ms = d.msgs || [];
       ms.forEach(function (m) { addPm(m, false); if (m.ts > ct.tlast) ct.tlast = m.ts; });
@@ -4643,7 +4711,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       });
       if (ms.length) { ct.lastAct = Date.now(); markSeen(c.id, ct.tlast); if (stick) vLog.scrollTo({ top: vLog.scrollHeight, behavior: first ? 'auto' : 'smooth' }); }
       if (first) ct.anim = true;
-      if (first && !ms.length) { var en = el('div', 'pt-note', 'Belum ada pesan. Mulai ngobrol!'); en.id = 'pt-empty'; vLog.appendChild(en); }
+      pmCacheSave(c);
+      if (first && !ms.length && !Object.keys(ct.tids).length) { var en = el('div', 'pt-note', 'Belum ada pesan. Mulai ngobrol!'); en.id = 'pt-empty'; vLog.appendChild(en); }
     } catch (e) { if (e.status === 403 && first) { toast(e.message); closeThread(); } }
     finally { ct.polling = false; }
   }
@@ -4664,7 +4733,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     view.querySelector('.nm').textContent = dname(c); if (c.vf) view.querySelector('.nm').appendChild(vfb()); else if (c.vg) view.querySelector('.nm').appendChild(vgb()); view.querySelector('.sb').textContent = c.group ? ((c.members || []).length + ' anggota') : fmtNum(c.number); view.querySelector('.sb').classList.remove('on'); ct.pres = null; applyWp(); if (!c.group) loadPresence();
     view.hidden = false; vTa.value = draftOf(c.id); vTa.style.height = 'auto'; if (vTa.value) vTa.style.height = Math.min(112, vTa.scrollHeight) + 'px';
     vLog.appendChild(el('div', 'pt-note', 'Obrolan dengan teman. Jangan bagikan data pribadi ke orang yang belum kamu kenal.'));
-    pollThread(true).then(schedulePoll); fzReset();
+    var warm = pmCacheLoad(c); pollThread(true, warm).then(schedulePoll); fzReset();
   }
   function closeThread() { clearTimeout(ct.tpoll); ct.thread = null; ct.unl = {}; try { fzReset(); } catch (e) {} view.hidden = true; vMenu.hidden = true; clearPmReply(); try { spanel.hidden = true; info.hidden = true; infoG.hidden = true; } catch (e) {} renderPm(); ctRefresh(); try { if (homeEl.hidden && !window.matchMedia('(min-width: 860px)').matches) showHome(); } catch (e) {} }
   view.querySelector('.back').addEventListener('click', closeThread);
@@ -4695,8 +4764,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   }
   function openInfo() {
     var c = ct.thread; if (!c) return;
-    if (c.group) { openGroupInfo(c); return; } var b = info.querySelector('.info-body'); b.replaceChildren();
-    var av = mkAv(c, 'big'); av.addEventListener('click', function () { var p = phGet(c.id); if (p && p.data) lightbox(p.data); }); b.appendChild(av);
+    if (c.group) { openGroupInfo(c); return; } var b = info.querySelector('.info-body'); b.replaceChildren(); b.classList.remove('wa');
+    var av = mkAv(c, 'big'); av.addEventListener('click', function () { var p = phGet(c.id); if (p && p.data) secureView(p.data, 'Foto profil'); }); b.appendChild(av);
     b.appendChild(nmb(el('h3', '', dname(c)), c)); b.appendChild(el('p', 'info-num', fmtNum(c.number)));
     var meds = threadMedia().filter(function (m) { return mediaCache[m.id]; }), all = threadMedia();
     var mr = el('button', 'info-row'); mr.type = 'button'; mr.appendChild(el('span', '', 'Media dan stiker')); mr.appendChild(el('small', '', all.length + '  ›'));
@@ -4765,7 +4834,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     act('Hapus kontak', async function () { if (!confirm('Hapus kontak ini?')) return; try { await capi({ op: 'remove', id: c.id }); closeThread(); toast('Kontak dihapus'); } catch (x) { toast(x.message); } }, 'dng');
     info.hidden = false;
   }
-  view.querySelector('.more').textContent = 'ⓘ'; view.querySelector('.more').setAttribute('aria-label', 'Info kontak');
+  view.querySelector('.more').setAttribute('aria-label', 'Info kontak');
   view.querySelector('.more').addEventListener('click', function (e) { e.stopPropagation(); openInfo(); });
   /* cincin status di foto header (gaya WhatsApp): hijau = ada status baru, abu = sudah dilihat. Ketuk foto = langsung buka status; tanpa status = buka info kontak. */
   function stOf(id) { for (var i = 0; i < stat.list.length; i++) if (stat.list[i].id === id) return stat.list[i]; return null; }
@@ -4786,6 +4855,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     } catch (er) { toast(staleOr(er), 3000); }
   });
   view.querySelector('.ct-head strong').addEventListener('click', openInfo);
+  view.querySelector('.hsrch').addEventListener('click', function (e) { e.stopPropagation(); fzFindOpen(); });
   view.querySelector('.ct-head strong').style.cursor = 'pointer'; view.querySelector('.ct-head .ct-av').style.cursor = 'pointer';
   view.addEventListener('click', function () { vMenu.hidden = true; });
   vTa.addEventListener('input', function () { vTa.style.height = 'auto'; vTa.style.height = Math.min(112, vTa.scrollHeight) + 'px'; });
@@ -4828,6 +4898,42 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       box.replaceChildren(); box.appendChild(el('span', 'pm-ph', e && e.status === 404 ? 'Lampiran sudah tidak ada' : 'Gagal memuat. Ketuk untuk coba lagi.'));
       if (!(e && e.status === 404)) box.addEventListener('click', function f() { box.removeEventListener('click', f); fillMedia(box, m); });
     });
+  }
+  /* Perlindungan foto kontak. Digambar di canvas + watermark, tanpa simpan/seret/tekan lama, tertutup hitam saat aplikasi tidak aktif.
+     Layar hitam di screenshot/rekaman hanya bisa dari aplikasi Android native lewat jembatan window.PMNative.setSecure (lihat android/PANDUAN-FLAG-SECURE.md); di browser/PWA tidak bisa. */
+  function pvTag() { var num = String((ct.me && ct.me.number) || '').replace(/\D/g, ''); return 'Partical Message' + (num ? ' · ***' + num.slice(-4) : '') + ' · ' + new Date().toTimeString().slice(0, 5); }
+  function pvPaint(cv, im, wm) {
+    var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H || !im.naturalWidth) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); var g = cv.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    var r = Math.min(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r, x0 = (W - w) / 2, y0 = (H - h) / 2; g.drawImage(im, x0, y0, w, h);
+    g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.rotate(-0.5); g.fillStyle = 'rgba(255,255,255,.17)'; g.font = '600 13px sans-serif';
+    for (var y = -H; y < H * 2; y += 70) for (var x = -W; x < W * 2; x += 190) g.fillText(wm, x + (y / 70 % 2) * 95, y); g.restore();
+  }
+  function pvGuard(o, cv, im) { /* kunci semua cara menyimpan + tutup hitam saat tidak aktif; mengembalikan fungsi penutup */
+    var wm = pvTag(); function draw() { pvPaint(cv, im, wm); } function off(v) { o.classList.toggle('pvx-off', v); }
+    function vis() { off(document.hidden); } function blr() { off(true); }
+    function end() { document.removeEventListener('visibilitychange', vis); window.removeEventListener('blur', blr); window.removeEventListener('focus', vis); window.removeEventListener('resize', draw); window.removeEventListener('pagehide', blr); try { if (window.PMNative && PMNative.setSecure) PMNative.setSecure(false); } catch (e) {} o.remove(); }
+    ['contextmenu', 'dragstart', 'selectstart'].forEach(function (ev) { o.addEventListener(ev, function (e) { e.preventDefault(); }); });
+    document.addEventListener('visibilitychange', vis); window.addEventListener('blur', blr); window.addEventListener('focus', vis); window.addEventListener('resize', draw); window.addEventListener('pagehide', blr);
+    try { if (window.PMNative && PMNative.setSecure) PMNative.setSecure(true); } catch (e) {}
+    im.onload = draw; return end;
+  }
+  function secureView(data, title) { /* layar penuh dari menu info: panah kembali + "Foto profil" */
+    var o = el('div', 'pvx'), top = el('div', 'pvx-top'), bk = el('button', 'pvx-x'); bk.type = 'button'; bk.setAttribute('aria-label', 'Kembali');
+    bk.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    top.appendChild(bk); top.appendChild(el('span', 'pvx-t', title || 'Foto profil'));
+    var cv = document.createElement('canvas'); cv.className = 'pvx-c'; o.appendChild(top); o.appendChild(cv); o.appendChild(el('div', 'pvx-sh'));
+    var im = new Image(), end = pvGuard(o, cv, im); bk.addEventListener('click', end); document.body.appendChild(o); im.src = data;
+  }
+  function photoCard(c, data) { /* kartu pratinjau dari daftar chat: nama di atas, tombol pesan dan info di bawah */
+    var o = el('div', 'pcd'), card = el('div', 'pcd-c'), cv = document.createElement('canvas'), bar = el('div', 'pcd-b');
+    card.appendChild(el('div', 'pcd-t', dname(c))); card.appendChild(cv); card.appendChild(el('div', 'pvx-sh')); card.appendChild(bar); o.appendChild(card);
+    var im = new Image(), end = pvGuard(o, cv, im);
+    function ib(label, svg, fn) { var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>'; b.addEventListener('click', function (e) { e.stopPropagation(); end(); fn(); }); bar.appendChild(b); }
+    ib('Kirim pesan', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', function () { sheet.hidden = true; openThread(c); });
+    ib('Info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', function () { sheet.hidden = true; openThread(c); setTimeout(openInfo, 60); });
+    o.addEventListener('click', function (e) { if (e.target === o) end(); });
+    document.body.appendChild(o); im.src = data;
   }
   function lightbox(data) {
     var o = el('div', 'lbx'), i = new Image(); i.src = data; o.appendChild(i);
@@ -5696,8 +5802,53 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   }
   /* hiasan info kontak */
   function hueOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  var IC = {
+    'Media dan stiker': '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    'Cari di obrolan': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    'Tambah ke favorit': '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
+    'Sematkan di atas': '<path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3z"/>',
+    'Bisukan notifikasi': '<path d="M8.7 3A6 6 0 0 1 18 8c0 2.7.6 4.5 1.3 5.7M6.3 6.3C6.1 6.9 6 7.4 6 8c0 7-3 9-3 9h14M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20"/>',
+    'Arsipkan obrolan': '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+    'Kunci obrolan': '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    'Pesan hilang': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    'Kisah obrolan': '<path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-6.5-.5 2-2 2.5-2 2.5.5-3.5-1.5-6.5-3.5-8.5 0 3-5 5-5 11 0 4.400 3 8.500 7 8.500z"/>',
+    'Folder chat': '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    'Ekspor obrolan': '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/>',
+    'Ubah nama': '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    'Bersihkan obrolan': '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    'Laporkan': '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    'Blokir': '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    'Hapus kontak': '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 8l5 5m0-5l-5 5"/>'
+  };
+  function svgI(p) { var d = document.createElement('span'); d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; return d.firstChild; }
+  function infoTidy(b) { /* info kontak: hero sederhana, aksi cepat, baris dikelompokkan; fitur jarang dipakai masuk submenu */
+    var av = b.querySelector(':scope > .ct-av'), h3 = b.querySelector(':scope > h3'), nm = b.querySelector(':scope > .info-num'); if (!av || !h3) return;
+    var rows = [].slice.call(b.querySelectorAll(':scope > .info-row')), strip = b.querySelector(':scope > .info-strip'), used = [];
+    rows.forEach(function (r) { var sp = r.querySelector('span'); if (!sp) return; var k = sp.textContent.replace(/^[^A-Za-z0-9\u00C0-\u024F]+/, '').trim(); r._k = k; sp.textContent = k; var key = Object.keys(IC).filter(function (x) { return k.indexOf(x) === 0; })[0]; if (key) sp.insertBefore(svgI(IC[key]), sp.firstChild); });
+    function pick(k) { var r = rows.filter(function (x) { return x._k && x._k.indexOf(k) === 0; })[0]; if (r) used.push(r); return r; }
+    function grp(keys, cls) { var g = el('div', 'ig' + (cls ? ' ' + cls : '')), n = 0; keys.forEach(function (k) { var r = pick(k); if (r) { g.appendChild(r); n++; if (k === 'Media dan stiker' && strip) g.appendChild(strip); } }); return n ? g : null; }
+    var hero = el('div', 'info-top'); hero.appendChild(av); hero.appendChild(h3); if (nm) hero.appendChild(nm);
+    var qa = el('div', 'ia');
+    [['Cari', 'Cari di obrolan'], ['Bisukan', 'Bisukan notifikasi'], ['Favorit', 'Tambah ke favorit'], ['Sematkan', 'Sematkan di atas']].forEach(function (q) {
+      var r0 = rows.filter(function (x) { return x._k && x._k.indexOf(q[1]) === 0; })[0], x = el('button'); x.type = 'button'; x.appendChild(svgI(IC[q[1]])); x.appendChild(el('span', '', q[0]));
+      if (r0 && r0.querySelector('.sw.on')) x.classList.add('on');
+      x.addEventListener('click', function () { if (r0) r0.click(); setTimeout(function () { var sw = r0 && r0.querySelector('.sw'); if (sw) x.classList.toggle('on', sw.classList.contains('on')); }, 80); }); qa.appendChild(x);
+    });
+    var g1 = grp(['Media dan stiker', 'Cari di obrolan']), g2 = grp(['Tambah ke favorit', 'Sematkan di atas', 'Bisukan notifikasi', 'Arsipkan obrolan']), g3 = grp(['Kunci obrolan', 'Pesan hilang']);
+    var g5 = grp(['Bersihkan obrolan', 'Laporkan', 'Blokir', 'Hapus kontak']);
+    var rest = rows.filter(function (r) { return used.indexOf(r) < 0 && r._k; }); /* sisanya (Kisah, Folder, Ekspor, Ubah nama, dll) -> submenu */
+    var g4 = null;
+    if (rest.length) {
+      g4 = el('div', 'ig'); var mr = el('button', 'info-row ig-more'); mr.type = 'button'; mr.appendChild(el('span', '', 'Fitur lainnya')); var ch = svgI('<path d="M9 6l6 6-6 6"/>'); ch.classList.add('chev'); ch.style.cssText = 'width:20px;height:20px'; mr.appendChild(ch);
+      var sub = el('div', 'ig-sub'); sub.hidden = true; rest.forEach(function (r) { sub.appendChild(r); });
+      mr.addEventListener('click', function () { sub.hidden = !sub.hidden; mr.classList.toggle('open', !sub.hidden); }); g4.appendChild(mr); g4.appendChild(sub);
+    }
+    b.classList.add('wa'); b.replaceChildren(hero, qa); [g1, g2, g3, g4, g5].forEach(function (g) { if (g) b.appendChild(g); });
+  }
   function infoDeco() {
-    var b = info.querySelector('.info-body'); if (!b || b.querySelector('.info-hero')) return; var av = b.querySelector(':scope > .ct-av'), h3 = b.querySelector(':scope > h3'), nm = b.querySelector(':scope > .info-num'); if (!av || !h3) return;
+    var b = info.querySelector('.info-body'); if (!b || b.querySelector('.info-hero') || b.querySelector('.info-top')) return;
+    if ((ct.thread || {}).group) b.classList.remove('wa');
+    if (!(ct.thread || {}).group && b.querySelector(':scope > h3')) { infoTidy(b); return; } var av = b.querySelector(':scope > .ct-av'), h3 = b.querySelector(':scope > h3'), nm = b.querySelector(':scope > .info-num'); if (!av || !h3) return;
     var c = ct.thread || {}, hero = el('div', 'info-hero'); hero.style.setProperty('--h', hueOf(String(c.id || h3.textContent)));
     for (var i = 0; i < 5; i++) hero.appendChild(el('i', 'orb o' + i));
     var ban = el('div', 'ih-ban'); hero.appendChild(ban); var wr = el('div', 'ih-av'); wr.appendChild(av); hero.appendChild(wr); hero.appendChild(h3); if (nm) hero.appendChild(nm);
@@ -5711,7 +5862,25 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   /* layar telepon gaya WhatsApp: status di bawah nama */
   (function () { var cl = document.getElementById('call'); if (!cl) return; var top = cl.querySelector('.call-top'), st = document.getElementById('call-status'); if (top && st) top.appendChild(st); })();
   /* layar penuh: sembunyikan bar alamat browser */
-  function fsWant() { return lf('fz-fs', 1) === 1 && !(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) && ('ontouchstart' in window); }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) e.preventDefault(); });
+  function syncBars() { /* warna status bar / area atas mengikuti tema (gelap/terang), tanpa biru tua */
+    var b = document.body, lt = b.classList.contains('lt'), wc = b.classList.contains('wc'), col = wc ? (lt ? '#f7f7f7' : '#191919') : (lt ? '#f2f4fa' : '#0B0F17');
+    var m = document.querySelector('meta[name="theme-color"]'); if (m && m.getAttribute('content') !== col) m.setAttribute('content', col);
+    document.documentElement.style.backgroundColor = col;
+  }
+  try { new MutationObserver(syncBars).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} syncBars();
+  /* 1. seleksi teks hanya di kolom yang bisa diketik (cegah handle biru di area lain) */
+  document.addEventListener('selectionchange', function () {
+    var s = window.getSelection && getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return;
+    var n = s.anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement); if (!e || !e.closest) return;
+    if (e.closest('input, textarea, [contenteditable="true"], [contenteditable=""], .selectable, .fz-txt')) return;
+    try { s.removeAllRanges(); } catch (x) {}
+  });
+  document.addEventListener('contextmenu', function (e) { var t = e.target; if (t && t.closest && !t.closest('input, textarea, [contenteditable="true"], .selectable, .fz-txt, a')) e.preventDefault(); });
+  function fsWant() { return false && lf('fz-fs', 1) === 1 && !(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) && ('ontouchstart' in window); }
   function fsGo() { try { if (!document.fullscreenElement && fsWant() && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); } catch (e) {} }
   document.addEventListener('click', fsGo, { once: true }); document.addEventListener('touchend', fsGo, { once: true });
 
@@ -6371,6 +6540,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     card.appendChild(mkAv({ id: myUid(), status: 'ok', name: me.name || 'Kamu' }, 'big'));
     card.appendChild(nmb(el('h3', '', me.name || 'Atur namamu'), me)); card.appendChild(el('div', 'about', me.about || 'Atur isi Tentang'));
     b.appendChild(card);
+    featRow(b, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 'Akun saya', 'Profil, limit Faisal AI, paket Free/Pro', openAcct); b.lastChild.classList.add('acct');
     featRow(b, '', 'Verifikasi kepercayaan', (vfLabel() ? 'Status: ' + vfLabel()[0] : 'Dapatkan centang hijau Premium'), openVerif); b.lastChild.querySelector('svg').replaceWith(Object.assign(document.createElement('img'), { src: 'img/centang-green.png', alt: '' }));
     featRow(b, '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>', 'Langganan', 'Jelajahi keuntungan premium', openAcct);
     featRow(b, '<rect x="3" y="5" width="12" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="8" rx="1"/><path d="M6 19h6"/>', 'Perangkat tertaut', 'Masuk dengan akun yang sama di HP lain', function () { toast('Masuk dengan akun yang sama di perangkat lain. Obrolan Faisal AI ikut tersinkron.', 4000); });
@@ -7298,7 +7468,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       var reply = await callAsk(r.text);
       if (!call.on) break;
       callHeard.textContent = '';
-      if (reply) { setCall('speaking', 'Faisal lagi ngomong…'); await speak(reply); }
+      if (reply) { setCall('speaking', 'Faisal lagi ngomong…'); await speak(reply, { call: true }); }
       else { await delay(250); }
     }
   }
@@ -7461,6 +7631,28 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     } catch (e) {}
     var m = /Android (\d+)/.exec(navigator.userAgent || ''); fin(m ? parseInt(m[1], 10) || 0 : 0);
   }
+  /* Refraksi: peta displacement kapsul (tepi membelokkan isi di belakang lensa), dibuat sekali. Hanya Chromium; HP lemah / belum update -> kaca biasa. */
+  function glassRefract(lens) {
+    if (document.body.classList.contains('glass-lite') || (window.__featureOk && !window.__featureOk('glass2'))) return;
+    try { if (!CSS.supports('backdrop-filter', 'url(#a) blur(1px)')) return; } catch (e) { return; }
+    if (!document.getElementById('glass-refr-svg')) {
+      var W = 128, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var cx = c.getContext('2d'), im = cx.createImageData(W, H), r = H / 2, edge = r * 0.85, y, x, i = 0;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++, i += 4) {
+        var px = x + .5, py = y + .5, qx = Math.min(Math.max(px, r), W - r), dx = px - qx, dy = py - r, d = Math.sqrt(dx * dx + dy * dy), ins = r - d;
+        var m = ins < edge ? Math.pow(1 - Math.max(0, ins) / edge, 2.2) : 0, nx = d ? dx / d : 0, ny = d ? dy / d : 0;
+        im.data[i] = 128 - nx * m * 127; im.data[i + 1] = 128 - ny * m * 127; im.data[i + 2] = 128; im.data[i + 3] = 255;
+      }
+      cx.putImageData(im, 0, 0);
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.id = 'glass-refr-svg'; svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;pointer-events:none';
+      svg.innerHTML = '<filter id="glass-refr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="glass-refr-map" href="' + c.toDataURL() + '" x="0" y="0" width="80" height="48" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="20" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      document.body.appendChild(svg);
+    }
+    var fi = document.getElementById('glass-refr-map');
+    function fit() { var w = lens.offsetWidth, h = lens.offsetHeight; if (w && h && fi) { fi.setAttribute('width', w); fi.setAttribute('height', h); } }
+    try { new ResizeObserver(fit).observe(lens); } catch (e) {} fit();
+    document.body.classList.add('glass-refr');
+  }
   function glassLensInit() {
     var nav = document.querySelector('.home-nav'); if (!nav || nav._gl) return; nav._gl = 1;
     var lens = el('span', 'glass-lens'); lens.setAttribute('aria-hidden', 'true'); nav.appendChild(lens);
@@ -7471,6 +7663,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       lens.style.width = b.offsetWidth + 'px'; lens.style.setProperty('--lx', b.offsetLeft + 'px');
     }
     glassPlace = place; place();
+    try { glassRefract(lens); } catch (e) {}
     try { new MutationObserver(place).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }); } catch (e) {}
     try { new ResizeObserver(place).observe(nav); } catch (e) { window.addEventListener('resize', place); }
     var sx = 0, down = false, dragging = false, suppress = false;
@@ -7528,6 +7721,29 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function ls(k, v) { if (v === undefined) { var r = ''; try { r = localStorage.getItem(k) || ''; } catch (e) {} return r || ck(k); } try { localStorage.setItem(k, v); } catch (e) {} ck(k, v); return ''; } /* simpan juga di cookie supaya tidak hilang kalau penyimpanan browser dibersihkan */
   function best() { var a = ls('fz-upd-ack'); return a && cmp(cur || '0', a) < 0 ? a : cur; } /* versi yang sudah ditekan "Update" dianggap terpasang */
   window.__apkVer = best();
+  /* fitur yang butuh versi baru: version.json -> "needs": {"vn": "1.5"}. Pengguna APK yang belum update tidak bisa memakainya; fitur lama tetap jalan. */
+  window.__featureOk = function (k) { try { var n = JSON.parse(localStorage.getItem('fz-needs') || '{}'); return !n[k] || !cur || cmp(best(), n[k]) >= 0; } catch (e) { return true; } };
+  async function dl(d, act, box) { /* unduh APK dengan progres sebenarnya (byte diterima / total), lalu serahkan ke pemasang Android */
+    var wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;flex:none';
+    var tx = document.createElement('div'); tx.style.cssText = 'color:#dfe5f5;font:600 14px sans-serif'; tx.textContent = 'Menyambung…';
+    var bar = document.createElement('div'); bar.style.cssText = 'height:8px;border-radius:99px;background:#26304a;overflow:hidden';
+    var fill = document.createElement('div'); fill.style.cssText = 'height:100%;width:0;background:#6c8cff;transition:width .2s'; bar.appendChild(fill); wrap.appendChild(tx); wrap.appendChild(bar);
+    act.replaceChildren(wrap);
+    try {
+      var r = await fetch(d.download); if (!r.ok || !r.body) throw new Error('dl');
+      var total = parseInt(r.headers.get('content-length') || '0', 10) || 0, rd = r.body.getReader(), ch = [], got = 0;
+      for (;;) {
+        var x = await rd.read(); if (x.done) break; ch.push(x.value); got += x.value.length;
+        if (total) { var pc = Math.min(100, Math.round(got * 100 / total)); fill.style.width = pc + '%'; tx.textContent = 'Mengunduh ' + pc + '% (' + (got / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB)'; }
+        else { tx.textContent = 'Mengunduh ' + (got / 1048576).toFixed(1) + ' MB'; fill.style.width = '100%'; fill.style.opacity = '.35'; }
+      }
+      fill.style.width = '100%'; fill.style.opacity = '1'; tx.textContent = 'Unduhan selesai. Ketuk Pasang untuk membuka pemasang Android.';
+      var blob = new Blob(ch, { type: 'application/vnd.android.package-archive' }), url = URL.createObjectURL(blob);
+      var ins = document.createElement('button'); ins.type = 'button'; ins.className = 'pri'; ins.textContent = 'Pasang'; ins.style.cssText = 'padding:12px;border-radius:12px;border:0;font:700 15px sans-serif';
+      ins.addEventListener('click', function () { var a = document.createElement('a'); a.href = url; a.download = 'Partical-Message-' + d.latest + '.apk'; document.body.appendChild(a); a.click(); a.remove(); ls('fz-upd-ack', String(d.latest)); window.__apkVer = best(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+      wrap.appendChild(ins);
+    } catch (e) { tx.textContent = 'Unduhan langsung gagal, membuka tautan unduhan…'; setTimeout(function () { window.open(d.download, '_blank', 'noopener'); }, 600); }
+  }
   function show(d) {
     var ov = document.createElement('div'); ov.className = 'pick'; var box = document.createElement('div'); box.className = 'pick-box'; box.style.cssText = 'color:#eef1fa;background:#12171f;display:flex;flex-direction:column;gap:12px;max-height:82vh;max-height:82dvh;width:min(420px,100%);overflow:hidden';
     var h = document.createElement('h3'); h.textContent = 'Update tersedia'; h.style.color = '#fff'; box.appendChild(h);
@@ -7537,7 +7753,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     var act = document.createElement('div'); act.className = 'pick-act'; act.style.flex = 'none';
     if (!d.force) { var no = document.createElement('button'); no.type = 'button'; no.textContent = 'Nanti'; no.addEventListener('click', function () { ls('fz-upd-later', String(Date.now())); ov.remove(); }); act.appendChild(no); }
     var go = document.createElement('button'); go.type = 'button'; go.className = 'pri'; go.textContent = 'Update';
-    go.addEventListener('click', function () { ls('fz-upd-ack', String(d.latest)); ls('fz-upd-later', String(Date.now() + 30 * 24 * 3600 * 1000)); window.__apkVer = best(); ov.remove(); if (d.download) window.open(d.download, '_blank', 'noopener'); else { var m = document.createElement('div'); m.className = 'ctx-toast on'; m.textContent = 'Sudah memakai versi ' + d.latest + '. Isi aplikasi otomatis terbaru.'; document.body.appendChild(m); setTimeout(function () { m.remove(); }, 3500); } });
+    go.addEventListener('click', function () { if (d.download) { dl(d, act, box); return; } ls('fz-upd-ack', String(d.latest)); window.__apkVer = best(); ov.remove(); { var m = document.createElement('div'); m.className = 'ctx-toast on'; m.textContent = 'Sudah memakai versi ' + d.latest + '. Isi aplikasi otomatis terbaru.'; document.body.appendChild(m); setTimeout(function () { m.remove(); }, 3500); } });
     act.appendChild(go);
     box.appendChild(act); ov.appendChild(box); document.body.appendChild(ov);
   }
@@ -7545,7 +7761,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     try {
       var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); var d = await r.json();
       if (!d || !d.latest) throw new Error('x');
-      var now = best(); if (cur && cmp(now, d.latest) < 0 && !window.__updShown && (manual || (Date.now() - (parseInt(ls('fz-upd-later'), 10) || 0) > 24 * 3600 * 1000))) { window.__updShown = true; show(d); return; }
+      try { localStorage.setItem('fz-needs', JSON.stringify(d.needs || {})); } catch (e) {}
+      var now = best(); if (cur && cmp(now, d.latest) < 0 && !window.__updShown && true) { window.__updShown = true; show(d); return; }
       if (manual) { var m = document.createElement('div'); m.className = 'ctx-toast on'; m.textContent = cur ? 'Kamu sudah memakai versi terbaru (' + best() + ').' : 'Kamu memakai versi web, selalu yang terbaru.'; document.body.appendChild(m); setTimeout(function () { m.remove(); }, 3000); }
     } catch (e) { if (manual) { var m2 = document.createElement('div'); m2.className = 'ctx-toast on'; m2.textContent = 'Tidak bisa cek update sekarang.'; document.body.appendChild(m2); setTimeout(function () { m2.remove(); }, 3000); } }
   };
