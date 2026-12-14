@@ -59,7 +59,7 @@ function clean(body) {
   return { turns: merged, image };
 }
 
-async function viaOpenRouter(key, turns, image, referer, system) {
+async function viaOpenRouter(key, turns, image, referer, system, fast) {
   const messages = [{ role: 'system', content: system || PERSONA }].concat(turns.map((t) => ({ role: t.role, content: t.content })));
   if (image) {
     const last = messages[messages.length - 1];
@@ -71,11 +71,13 @@ async function viaOpenRouter(key, turns, image, referer, system) {
   let lastFail = null;
   // Model gratis banyak yang "penalar": jatah token habis untuk berpikir sehingga isi jawaban kosong.
   // Percobaan 1: matikan mode berpikir. Percobaan 2: pikir ringan dengan jatah token lebih besar.
-  const tries = [
-    { reasoning: { enabled: false }, max_tokens: MAX_TOKENS },
-    { reasoning: { effort: 'low' }, max_tokens: MAX_TOKENS * 3 },
-  ];
-  for (const model of OR_MODELS) {
+  const tries = fast
+    ? [{ reasoning: { enabled: false }, max_tokens: 160 }] // telepon: jawaban pendek, satu percobaan, supaya cepat
+    : [
+      { reasoning: { enabled: false }, max_tokens: MAX_TOKENS },
+      { reasoning: { effort: 'low' }, max_tokens: MAX_TOKENS * 3 },
+    ];
+  for (const model of (fast ? OR_MODELS.slice(0, 2) : OR_MODELS)) {
     let stop = false;
     for (const t of tries) {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -147,7 +149,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const referer = req.headers && (req.headers.origin || (req.headers.host ? 'https://' + req.headers.host : ''));
-    const out = await viaOpenRouter(orKey, c.turns, c.image, referer);
+    const out = await viaOpenRouter(orKey, c.turns, c.image, referer, undefined, !!(req.body && req.body.fast === true && !c.image));
     if (!out.ok) {
       console.error('AI error', out.status, JSON.stringify(out.data));
       const raw = out.data && out.data.error;

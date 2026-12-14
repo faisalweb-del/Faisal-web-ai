@@ -49,7 +49,7 @@ async function callOpenRouter(key, model, prompt, ratio, ref, referer, lean) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 55000);
   try {
     const body = { model, prompt, aspect_ratio: ratio };
-    if (!lean) { body.output_format = 'jpeg'; body.output_compression = 85; }
+    if (!lean) { body.output_format = 'jpeg'; body.output_compression = 85; body.response_format = 'b64_json'; }
     if (ref) body.input_references = [{ type: 'image_url', image_url: { url: 'data:' + ref.mimeType + ';base64,' + ref.data } }];
     const r = await fetch('https://openrouter.ai/api/v1/images', {
       method: 'POST', signal: ctl.signal,
@@ -61,7 +61,17 @@ async function callOpenRouter(key, model, prompt, ratio, ref, referer, lean) {
   } finally { clearTimeout(t); }
 }
 function errText(d) { return String((d && d.error && (d.error.message || d.error)) || '').slice(0, 300); }
-function pickImage(d) { const it = d && Array.isArray(d.data) ? d.data.find((x) => x && x.b64_json) : null; return it ? { b64: it.b64_json, mime: it.media_type || 'image/png' } : null; }
+function pickImage(d) {
+  const arr = d && Array.isArray(d.data) ? d.data : [];
+  const it = arr.find((x) => x && x.b64_json);
+  if (it) return { b64: it.b64_json, mime: it.media_type || 'image/png' };
+  const u = arr.find((x) => x && typeof x.url === 'string' && /^https:\/\//.test(x.url));
+  return u ? { url: u.url, mime: u.media_type || 'image/jpeg' } : null; // cadangan: respons berupa URL, bukan base64
+}
+async function urlToB64(img) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+  try { const r = await fetch(img.url, { signal: ctl.signal }); if (!r.ok) return null; const ct = (r.headers.get('content-type') || '').split(';')[0]; return { b64: Buffer.from(await r.arrayBuffer()).toString('base64'), mime: /^image\//.test(ct) ? ct : img.mime }; } catch (e) { return null; } finally { clearTimeout(t); }
+}
 
 // Coba model (utama, lalu cadangan). Parameter opsional ditolak (400) -> ulang versi minimal.
 async function generate(key, models, prompt, ratio, ref, referer) {
@@ -69,7 +79,8 @@ async function generate(key, models, prompt, ratio, ref, referer) {
   for (const model of models) {
     let out = await callOpenRouter(key, model, prompt, ratio, ref, referer, false);
     if (out.status === 400) { console.error('imagine 400 (' + model + '):', errText(out.data), '-> ulang tanpa parameter opsional'); out = await callOpenRouter(key, model, prompt, ratio, ref, referer, true); }
-    const img = out.status === 200 ? pickImage(out.data) : null;
+    let img = out.status === 200 ? pickImage(out.data) : null;
+    if (img && img.url) img = await urlToB64(img);
     if (img) return { ok: true, img, model, status: 200, data: out.data };
     last = Object.assign({ model }, out);
     if (out.status === 429) busy = true;
@@ -133,8 +144,10 @@ module.exports = async function handler(req, res) {
       if (out.busy || out.status === 429) return L.bad(res, 503, 'Pembuat gambar lagi ramai. Coba lagi sebentar ya.');
       if (out.status === 401 || out.status === 403) return L.bad(res, 502, 'Fitur gambar belum siap di server (API key OpenRouter ditolak).');
       if (out.status === 402) return L.bad(res, 502, 'Fitur gambar belum siap di server (kredit OpenRouter habis).');
-      if (out.status === 404 || /data policy|no endpoints/i.test(msg)) return L.bad(res, 502, 'Model gambar belum bisa dipakai di server. Pemilik web perlu mengecek pengaturan privasi OpenRouter atau nama modelnya.');
-      return L.bad(res, 502, 'Gagal bikin gambar. Jatahmu nggak kepotong, coba lagi ya.');
+      const detail = free ? ('[' + out.model + ' · HTTP ' + out.status + '] ' + (msg || 'respons tanpa gambar')) : undefined; // penyebab asli, hanya untuk developer
+      if (/data policy|no endpoints|privacy|guardrail/i.test(msg)) return L.bad(res, 502, 'Model gambar gratis diblokir pengaturan privasi OpenRouter. Pemilik web: buka openrouter.ai/settings/privacy lalu izinkan endpoint gratis (free endpoints that may train on/publish prompts).', { detail });
+      if (out.status === 404) return L.bad(res, 502, 'Model gambar tidak ditemukan di OpenRouter (cek FAISAL_IMAGE_MODEL di Vercel).', { detail });
+      return L.bad(res, 502, 'Gagal bikin gambar. Jatahmu nggak kepotong, coba lagi ya.', { detail });
     }
     let b64 = out.img.b64, mime = out.img.mime;
     if (sharp && mime !== 'image/jpeg') {

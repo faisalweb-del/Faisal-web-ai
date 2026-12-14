@@ -25,6 +25,32 @@ function trimWav(b64, sec) {
     return out.toString('base64');
   } catch (e) { return b64; }
 }
+// Gemini Developer API (generateContent): audio sering berupa PCM mentah 24 kHz 16-bit mono, bungkus jadi WAV.
+function pcmToWav(b64) {
+  const pcm = Buffer.from(b64, 'base64');
+  if (pcm.length > 12 && pcm.toString('ascii', 0, 4) === 'RIFF') return b64;
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(24000, 24); h.writeUInt32LE(48000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]).toString('base64');
+}
+async function viaGenerateContent(key, model, text, voice, style) {
+  const call = async (withStyle) => {
+    const part = { text };
+    if (withStyle && style) part.speechMetadata = { style };
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [part] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }),
+    });
+    const d = await r.json().catch(() => null);
+    return { r, d };
+  };
+  let o = await call(true);
+  if (o.r.status === 400 && style) o = await call(false); // field gaya ditolak -> ulang tanpa gaya
+  let audio = null;
+  for (const c of (o.d && o.d.candidates) || []) for (const p of (c.content && c.content.parts) || []) { const x = p.inlineData || p.inline_data; if (x && x.data) audio = x.data; }
+  return { status: o.r.status, audio: audio ? pcmToWav(audio) : null, d: o.d };
+}
 const hits = new Map();
 
 function limited(id) {
@@ -36,12 +62,21 @@ function limited(id) {
 }
 
 module.exports = async function handler(req, res) {
+  // Cek penyedia suara yang aktif: buka /api/tts?key=ISI_CHECK_KEY (tanpa menampilkan kunci).
+  if (req.method === 'GET') {
+    const ck = process.env.CHECK_KEY;
+    if (!ck || String((req.query && req.query.key) || '') !== ck) return L.bad(res, 404, 'Tidak ditemukan.');
+    const rv = !!(process.env.REPLICAVOX_API_KEY && String(process.env.REPLICAVOX_VOICE_ID || '').trim());
+    const gm = !!process.env.GEMINI_API_KEY;
+    const wantRv = String(process.env.TTS_PROVIDER || '').toLowerCase() === 'replicavox';
+    return res.status(200).json({ aktif: (rv && (wantRv || !gm)) ? 'replicavox' : (gm ? 'gemini' : 'tidak ada'), replicavox_terisi: rv, gemini_terisi: gm, TTS_PROVIDER: process.env.TTS_PROVIDER || '(kosong)', model_gemini: TTS_MODEL });
+  }
   if (req.method !== 'POST') return L.bad(res, 405, 'Gunakan POST.');
   const rvKey = process.env.REPLICAVOX_API_KEY;
   const rvVoice = String(process.env.REPLICAVOX_VOICE_ID || '').trim();
   const key = process.env.GEMINI_API_KEY;
-  const forceGemini = String(process.env.TTS_PROVIDER || '').toLowerCase() === 'gemini' && !!key;
-  const useRv = !forceGemini && !!(rvKey && rvVoice);
+  const wantRv = String(process.env.TTS_PROVIDER || '').toLowerCase() === 'replicavox';
+  const useRv = !!(rvKey && rvVoice) && (wantRv || !key); // Gemini jadi bawaan kalau GEMINI_API_KEY ada; Replicavox hanya kalau diminta (TTS_PROVIDER=replicavox) atau tidak ada key Gemini
   if (!useRv && !key) return L.bad(res, 501, 'Suara belum aktif: REPLICAVOX_API_KEY + REPLICAVOX_VOICE_ID (atau GEMINI_API_KEY) belum diatur di server.', { code: 'no_tts' });
 
   let user = null, plan = 'free';
@@ -67,7 +102,7 @@ module.exports = async function handler(req, res) {
   text = text.slice(0, plan === 'pro' ? MAX_CHARS : 100);
   const refund = async () => { if (quotaTaken) { quotaTaken = false; try { await L.rpc('faisal_refund_tts', { p_user: user.id }); } catch (e) {} } };
   const voice = VOICES.includes(req.body.voice) ? req.body.voice : VOICES[0];
-  const style = String(req.body.style || '').slice(0, 60).replace(/[^\p{L}\p{N} ,.-]/gu, '');
+  const style = String(req.body.style || '').slice(0, 200).replace(/[^\p{L}\p{N} ,.-]/gu, '');
 
   if (useRv) {
     try {
@@ -85,7 +120,7 @@ module.exports = async function handler(req, res) {
       }
       const buf = Buffer.from(await r.arrayBuffer());
       if (!buf.length) { await refund(); return L.bad(res, 502, 'Suara kosong.', { code: 'tts_fail' }); }
-      return res.status(200).json({ audio: buf.toString('base64'), mime: 'audio/mpeg', usage: usageNow });
+      return res.status(200).json({ audio: buf.toString('base64'), mime: 'audio/mpeg', provider: 'replicavox', usage: usageNow });
     } catch (e) {
       console.error('Replicavox fetch error', e);
       { await refund(); return L.bad(res, 502, 'Tidak bisa menghubungi Replicavox.', { code: 'tts_fail' }); }
@@ -105,7 +140,16 @@ module.exports = async function handler(req, res) {
         generation_config: { speech_config: [{ voice }] },
       }),
     });
-    const data = await r.json().catch(() => null);
+    let data = await r.json().catch(() => null);
+    if (!r.ok && (r.status === 404 || r.status === 400)) { // endpoint interactions tidak cocok -> pakai generateContent (resmi)
+      console.error('TTS interactions', r.status, JSON.stringify(data).slice(0, 200), '-> generateContent');
+      const g = await viaGenerateContent(key, TTS_MODEL, text, voice, style);
+      if (g.audio) return res.status(200).json({ audio: trimWav(g.audio, lim.tts_sec), mime: 'audio/wav', provider: 'gemini', usage: usageNow });
+      console.error('TTS generateContent', g.status, JSON.stringify(g.d).slice(0, 300));
+      await refund();
+      if (g.status === 429) return L.bad(res, 429, 'Kuota suara Gemini lagi penuh. Coba lagi nanti.', { code: 'tts_busy' });
+      return L.bad(res, 502, 'Suara gagal dibuat (' + g.status + ').', { code: 'tts_fail' });
+    }
     if (!r.ok || !data) {
       console.error('TTS error', r.status, JSON.stringify(data).slice(0, 400));
       if (r.status === 429) { await refund(); return L.bad(res, 429, 'Kuota suara Gemini lagi penuh. Coba lagi nanti.', { code: 'tts_busy' }); }
@@ -117,7 +161,7 @@ module.exports = async function handler(req, res) {
       for (const c of s.content || []) if (c.type === 'audio' && c.data) audio = c.data;
     }
     if (!audio) { await refund(); return L.bad(res, 502, 'Suara kosong.', { code: 'tts_fail' }); }
-    return res.status(200).json({ audio: trimWav(audio, lim.tts_sec), mime: 'audio/wav', usage: usageNow });
+    return res.status(200).json({ audio: trimWav(audio, lim.tts_sec), mime: 'audio/wav', provider: 'gemini', usage: usageNow });
   } catch (e) {
     console.error('TTS fetch error', e);
     { await refund(); return L.bad(res, 502, 'Tidak bisa menghubungi Gemini.', { code: 'tts_fail' }); }
