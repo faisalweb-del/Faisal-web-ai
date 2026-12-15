@@ -16,7 +16,7 @@ function col(p){ let flt=[],ord=null,lim=1e9; const q={ doc:(id)=>ref(p+'/'+id),
 const db={collection:(n)=>col(n), async runTransaction(fn){ return fn({get:(r)=>r.get(),set:(r,v)=>r.set(v),delete:(r)=>r.delete()}); }};
 L.admin=()=>({firestore:()=>db});
 L.getUser=async function(req){ const h=String(req.headers.authorization||''); if(!h.startsWith('Bearer ')) return null; const uid=h.slice(7); return {id:uid,email:uid+'@x',verified:true,authTime:Math.floor(Date.now()/1000)}; };
-const K=require(ROOT+'/api/_links.js'), FB=require(ROOT+'/api/feedback.js'), PUB=require(ROOT+'/api/links.js');
+const K=require(ROOT+'/api/_links.js'), FB=require(ROOT+'/api/feedback.js'), PUB=require(ROOT+'/api/_links_public.js');
 let ok=0,bad=0; const t=(n,c)=>{ if(c){ok++;console.log('  OK  '+n);}else{bad++;console.log('  GAGAL '+n);} };
 const prof=(id)=>db.collection('profiles').doc(id), cl=(id)=>db.collection('contacts').doc(id).collection('list'), bl=(id)=>db.collection('blocks').doc(id).collection('list');
 async function lk(me,b,hitFn){ const mine=(await prof(me).get()).data(); let out; const res={status(c){out={code:c};return res;},json(j){out.body=j;return res;}};
