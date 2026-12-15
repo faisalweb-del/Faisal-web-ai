@@ -7,9 +7,10 @@ Panduan lengkap: **PANDUAN-DEPLOY.md** (pasang dan env), **PANDUAN-ANDROID.md** 
 - `index.html`, `polish.css`, `glass.css`, `settings.css`: aplikasi dan tampilannya
 - `api/chat.js`: Faisal AI (percakapan) lewat OpenRouter
 - `api/imagine.js`: generate gambar dan wallpaper lewat OpenRouter Images API
-- `api/persona.js`: kepribadian dan aturan Faisal AI (dibangun dari `index.html`)
-- `api/contacts.js`, `channels.js`, `sync.js`, `quota.js`, `admin.js`, `config.js`, `tts.js`, `assist.js`, `_lib.js`: akun, chat teman, saluran, kuota, dll
-- `api/assetlinks.js`: Digital Asset Links untuk APK (TWA)
+- `api/_persona.js`: kepribadian dan aturan Faisal AI (dibangun dari `index.html`)
+- `api/contacts.js`, `channels.js`, `tts.js`, `assist.js`, `feedback.js`, `security.js`: akun, chat teman, saluran, suara, laporan, sesi perangkat
+- `api/_admin.js`, `_config.js`, `_quota.js`, `_sync.js`, `_links_public.js`, `_assetlinks.js`: endpoint ringan, dilayani satu router `api/[...path].js` (URL tetap `/api/<nama>`). Awalan `_` = bukan Serverless Function (batas Hobby 12; cek `node scripts/count-functions.js`). Lihat OPTIMASI-FUNGSI-VERCEL.md
+- `api/_assetlinks.js`: Digital Asset Links untuk APK (TWA), lewat router
 - `android/`: template Bubblewrap
 
 ## Penyedia AI: OpenRouter
@@ -26,4 +27,4 @@ Catatan: fitur **Suara Faisal** (`api/tts.js`) tidak termasuk perubahan ini dan 
 ## Keamanan dan biaya
 - Jangan tempel API key di `index.html`, di chat, atau tempat umum. Kalau bocor, hapus di dashboard penyedia dan buat baru.
 - Server punya pembatas laju di Firestore (chat, gambar, pesan, lampiran, grup). Pasang juga batas pengeluaran di OpenRouter.
-- Mengubah kepribadian: edit RULES di `index.html`, lalu jalankan `node scripts/gen-persona.js` (atau salin ke `api/persona.js`).
+- Mengubah kepribadian: edit RULES di `index.html`, lalu jalankan `node scripts/gen-persona.js` (atau salin ke `api/_persona.js`).

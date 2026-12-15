@@ -40,16 +40,27 @@ a.btn.pri { background: var(--accent); color: var(--accent-ink); }
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
-  var path = location.pathname.replace(/\/+$/, ''), qs = new URLSearchParams(location.search), kind = '', val = '', text = '';
+  var path = location.pathname.replace(/\/+$/, ''); try { path = decodeURIComponent(path); } catch (e) {}
+  var qs = new URLSearchParams(location.search), kind = '', val = '', text = '';
+  function luhn(p) { var sum = 0, i; for (i = 0; i < p.length; i++) { var d = +p[p.length - 1 - i]; if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; } sum += d; } return String((10 - (sum % 10)) % 10); }
   var m;
-  if (path === '/send') { kind = 'send'; val = String(qs.get('to') || '').toLowerCase().replace(/^@/, ''); text = String(qs.get('text') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500); }
+  if ((m = /^\/\+07(\d{6,20})$/.exec(path))) { kind = 'num'; val = m[1]; }   // tautan nomor: /+07 + nomor Partical 12 digit
+  else if (path === '/send') { kind = 'send'; val = String(qs.get('to') || '').toLowerCase().replace(/^@/, ''); text = String(qs.get('text') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500); }
   else if ((m = /^\/invite\/([A-Za-z0-9]{6,20})$/.exec(path))) { kind = 'inv'; val = m[1].toUpperCase(); }
   else if ((m = /^\/@?([A-Za-z0-9._]{1,40})$/.exec(path))) { kind = 'u'; val = m[1].toLowerCase(); }
   var validU = /^[a-z][a-z0-9._]{2,29}$/.test(val), validC = /^[A-Z2-9]{10}$/.test(val);
-  var ok = (kind === 'inv') ? validC : (kind && validU);
+  var validN = /^\d{12}$/.test(val) && luhn(val.slice(0, 11)) === val[11];
+  var ok = (kind === 'inv') ? validC : (kind === 'num') ? validN : (kind && validU);
   var appUrl = '/?pm=' + encodeURIComponent(kind + '|' + val + '|' + text);
   // Sudah di dalam aplikasi terpasang (TWA/PWA): langsung teruskan ke aplikasi
   try { if (ok && (matchMedia('(display-mode: standalone)').matches || /^android-app:/.test(document.referrer))) { location.replace(appUrl); return; } } catch (e) {}
+  if (ok && kind === 'num') { // tanpa pencarian ke server: tidak membocorkan apakah nomor itu ada
+    var g = val.replace(/(\d{4})(?=\d)/g, '$1 ');
+    document.title = '+07 ' + g + ' · Partical Message'; $('av').textContent = '+07'; $('av').style.fontSize = '28px';
+    $('nm').textContent = '+07 ' + g; $('un').textContent = 'Nomor Partical Message';
+    var pp = document.createElement('p'); pp.className = 'sub'; pp.textContent = '+07 adalah tanda bahwa ini nomor Partical Message, bukan nomor HP. Buka di Partical Message untuk mengajukan chat. Kamu yang menentukan kapan pesan dikirim.'; $('extra').appendChild(pp);
+    btn('Buka di Partical Message', appUrl, true); btn('Masuk atau daftar', appUrl, false); return;
+  }
   function btn(label, href, pri) { var a = document.createElement('a'); a.className = 'btn' + (pri ? ' pri' : ''); a.href = href; a.textContent = label; $('btns').appendChild(a); }
   function notFound() { document.title = 'Tautan tidak tersedia · Partical Message'; $('av').textContent = '?'; $('nm').textContent = 'Tautan tidak tersedia'; $('un').textContent = ''; $('extra').innerHTML = '<p class="sub">Pengguna tidak ditemukan, atau tautan ini sudah dimatikan oleh pemiliknya.</p>'; btn('Buka Partical Message', '/', true); }
   if (!ok) { notFound(); return; }

@@ -54,6 +54,14 @@
       "destination": "/api/assetlinks"
     },
     {
+      "source": "/:n(%2B07[0-9]{6,20})",
+      "destination": "/link.html"
+    },
+    {
+      "source": "/:n(\\+07[0-9]{6,20})",
+      "destination": "/link.html"
+    },
+    {
       "source": "/send",
       "destination": "/link.html"
     },

@@ -165,3 +165,12 @@ menu + densitas 76/76 (6 ukuran layar); boot `index.html` asli 0 error JS; sinta
 - Domain obrolan.chat BELUM terverifikasi tersedia. Lihat TAUTAN-OBROLAN-CHAT.md.
 - Tes: tests/security.test.js (22), tests/links-feedback.test.js (53), jsdom untuk link.html dan layar klien. BELUM: Firebase asli, HP nyata, App Links.
 - Catatan perbaikan: berkas tes di paket keamanan sebelumnya ada di api/ (akan jadi endpoint Vercel); sekarang di tests/.
+
+
+## 22. Gabung ke struktur hemat fungsi + nomor +07 + video (15 Des 2026)
+- Dasar: ZIP "Faisal-web-ai-main__2__1" (15 fungsi -> 9 lewat router `api/[...path].js`; modul `api/_*.js` bukan fungsi). Semua perubahan baru mengikuti ini; JANGAN menambah file di `api/` tanpa awalan `_` (cek: `node scripts/count-functions.js`, batas Hobby 12).
+- Dipasang dari patch optimasi yang belum terpasang: OPTIMASI-FUNGSI-VERCEL.md, scripts/count-functions.js, tests/router.test.js; `scripts/gen-persona.js` kini menulis `api/_persona.js`; tes links-feedback memakai `_links_public.js`.
+- Nomor +07: `pmNum()` (klien + `api/contacts.js`) menerima +07/spasi/tautan; `fmtPm()` untuk tampilan, `fmtNum()` tetap untuk kolom input. Nomor tersimpan tetap 12 digit. Tautan nomor `/+07<12 digit>` (rewrite `vercel.json`, halaman `link.html` tanpa pencarian server, lanjut ke `?pm=num|...` -> alur tambah kontak yang ada). `https://obrolan.chat+07...` bukan URL valid (hostname tidak boleh `+`).
+- Video `video/cara-tautan.mp4` (1280x720, 10 dtk, H.264, 30 fps, ~650 KB) + poster; baris "Cara membuat tautan" di tab Saya dan tombol di halaman Tautan & Username.
+- Faisal AI: FAQ (3 entri baru) + aturan TAUTAN CHAT di `index.html`; `api/_persona.js` dibangun ulang dari sana. Teks FAQ "HD-kan foto" yang masih menyebut Generate gambar sudah dibetulkan.
+- Tes: security 22, links-feedback 53, router 10, nomor-pm 26. BELUM: Firebase asli, HP nyata, domain obrolan.chat, pemutaran video di Android.

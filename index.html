@@ -1494,7 +1494,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 </style>
 <link rel="stylesheet" href="polish.css?v=1">
 <link rel="stylesheet" href="glass.css?v=2">
-<link rel="stylesheet" href="uifix.css?v=6">
+<link rel="stylesheet" href="uifix.css?v=7">
 <link rel="stylesheet" href="settings.css?v=1">
 <link rel="stylesheet" href="density.css?v=1">
 <script>
@@ -2359,9 +2359,15 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
      Keyword berakhiran * dihitung kuat. Tanpa *, kata 7 huruf atau lebih dihitung kuat. */
   var KB = [
     { t: 'HD-kan foto', k: ['memperbagus', 'mempercantik', 'meningkatkan resolusi', 'menaikkan resolusi', 'upscale*', 'enhance*', 'hdkan', 'hd kan', 'menghd', 'jadi hd', 'memperjelas', 'mempertajam', 'bisa edit', 'edit foto', 'perbaiki foto', 'memperbaiki', 'bikin hd', 'buat hd', 'ubah ke hd', 'bisa hd'],
-      a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hd-in fotonya" (boleh tambah 2x atau 4x). Faisal memakai upscaler AI di browser kamu. Pertama kali dipakai, HP mengunduh modelnya dulu. Upscaler ini memperjelas detail yang ada tanpa menggambar ulang, jadi wajah dan tulisan tetap sama. Untuk foto di atas sekitar 1,2 juta piksel, AI dilewati supaya HP tidak hang, dan dipakai cara perbesar plus tajamin biasa. Untuk mengubah gaya foto (anime, ganti latar, dan sejenisnya) atau bikin gambar baru, pakai fitur Generate gambar.' },
+      a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hd-in fotonya" (boleh tambah 2x atau 4x). Faisal memakai upscaler AI di browser kamu. Pertama kali dipakai, HP mengunduh modelnya dulu. Upscaler ini memperjelas detail yang ada tanpa menggambar ulang, jadi wajah dan tulisan tetap sama. Untuk foto di atas sekitar 1,2 juta piksel, AI dilewati supaya HP tidak hang, dan dipakai cara perbesar plus tajamin biasa. Untuk mengubah gaya foto (anime, ganti latar, dan sejenisnya) atau bikin gambar baru (fitur Generate gambar sedang dimatikan sementara).' },
     { t: 'Generate gambar dan wallpaper', k: ['generate', 'gambar', 'wallpaper', 'walpaper', 'bikin gambar', 'buat gambar', 'buatin', 'bikinin', 'poster', 'logo', 'ilustrasi', 'avatar', 'ai image', 'ubah gaya', 'jadi anime'],
       a: 'Fitur generate gambar dan wallpaper dengan AI sedang dimatikan sementara. Kalau kamu cuma mau ganti latar chat, pakai foto dari galerimu di Pengaturan > Chat > Wallpaper chat (tetap bisa dipakai).' },
+    { t: 'Cara membuat tautan chat', k: ['tautan', 'link', 'tautan chat', 'link chat', 'bikin link', 'buat link', 'buat tautan', 'bagikan profil', 'username', 'obrolan.chat', 'undangan', 'kode qr', 'qr profil'],
+      a: 'Buka tab Saya, pilih Tautan & Username. Buat username, aktifkan tautan, lalu Salin, Bagikan, atau QR. Contoh bentuknya (contoh saja, bukan akunmu): /contoh.nama untuk profil, /send?to=contoh.nama&text=Halo untuk mulai chat dengan teks awal, dan /invite/KODE untuk undangan. Alamat dasarnya yang tampil di halaman itu (obrolan.chat kalau domainnya sudah aktif). Ada video contoh 10 detik di tab Saya > Cara membuat tautan.' },
+    { t: 'Tautan nomor +07', k: ['+07', 'nomor partical', 'tautan nomor', 'link nomor', 'awalan 07', 'kode 07', 'nomor +07'],
+      a: 'Nomor Partical selalu diawali +07 sebagai tanda ini nomor Partical Message, bukan nomor HP. Bentuk tautannya: alamat/+07 lalu nomor Partical 12 digit (contoh saja: /+07123456789012). Wajib ada garis miring setelah domain, kalau tidak alamatnya tidak valid. Tautan nomormu sendiri ada di tab Saya > Tautan & Username.' },
+    { t: 'Lapor bug atau kirim saran', k: ['lapor', 'bug', 'saran', 'umpan balik', 'feedback', 'crash', 'laporan'],
+      a: 'Buka tab Saya > Bantuan & Umpan Balik. Pilih Laporkan bug atau Kirim saran, isi judul dan deskripsi, lalu kirim. Kamu dapat ID laporan dan bisa memantau statusnya di Laporan saya.' },
     { t: 'Hapus background', k: ['hapus background', 'hapus latar', 'remove bg', 'removebg', 'background*', 'latar belakang', 'transparan*'],
       a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hapus background". Pertama kali dipakai, HP perlu mengunduh model penghapus background yang cukup besar, jadi butuh koneksi dan sabar sedikit.' },
     { t: 'Format foto yang didukung', k: ['format*', 'heic', 'jpeg', 'png', 'webp', 'jenis foto', 'ukuran foto'],
@@ -2416,6 +2422,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     'TOPIK: kamu boleh ngobrol soal apa saja, termasuk di luar web ini. Tapi untuk soal web ini, jawab tepat sesuai FAKTA di bawah dan jangan menebak. Pertanyaan yang jelas-jelas berbahaya (misalnya membuat senjata atau menyakiti orang) kamu tolak dengan santai.',
     'ALAT FOTO: kalau pengunjung melampirkan foto dan minta di-HD-kan atau dihapus background-nya, web ini yang mengerjakannya otomatis dan mengirim hasilnya di chat, jadi kamu tidak perlu menjawab permintaan itu sendiri. Kalau mereka cuma bertanya caranya, jelaskan: kirim foto lewat tombol foto lalu bilang "hd-in fotonya" atau "hapus background". Jangan pernah mengaku sudah mengedit foto kalau kamu tidak melihat hasilnya.',
     'GENERATE GAMBAR: fitur membuat gambar dan wallpaper dengan AI sedang dimatikan sementara. Kalau pengunjung memintanya, bilang jujur bahwa fitur itu belum tersedia dulu (wallpaper dari foto galeri tetap bisa lewat Pengaturan). Jangan pernah mengaku bisa atau sudah membuat gambar.',
+    'TAUTAN CHAT: web ini punya tautan chat. Cara: tab Saya > Tautan & Username, buat username, lalu Salin, Bagikan, atau QR. Kalau pengunjung tanya caranya, jelaskan dengan CONTOH SAJA dan jangan pernah menyebut username atau nomor asli siapa pun. Bentuk contoh: /contoh.nama (profil), /send?to=contoh.nama&text=Halo (mulai chat, teks hanya mengisi kolom), /invite/KODE (undangan), dan /+07 diikuti nomor Partical 12 digit, misalnya /+07123456789012. +07 hanya tanda nomor Partical Message, bukan nomor HP. Wajib ada garis miring setelah domain. Alamat dasarnya yang tampil di halaman Tautan & Username (obrolan.chat kalau domainnya sudah aktif). Ada video contoh 10 detik di tab Saya > Cara membuat tautan. Laporan bug dan saran: tab Saya > Bantuan & Umpan Balik.',
     'FOTO: pengunjung bisa mengirim foto. Lihat fotonya, jawab apa yang mereka tanyakan, dan jujur soal apa yang terlihat. Kalau mereka tanya seberapa HD, katakan apa yang terlihat (tajam atau buram, noise, kompresi) dan bahwa kamu tidak bisa mengukur resolusi pastinya dari sini. Jangan menebak identitas orang dari wajah.',
     'GAYA: jawab apa yang ditanya, tidak bertele-tele. Biasanya 1 sampai 5 kalimat. Pakai langkah bernomor hanya untuk langkah. Jangan pakai markdown tebal atau judul.',
     'BATAS (WAJIB DITAATI):',
@@ -3191,7 +3198,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     try {
       var q = new URLSearchParams(location.search), v = q.get('pm'); if (!v) return; q.delete('pm'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
       var p = v.split('|'), k = p[0], val = p[1] || '', tx = (p.slice(2).join('|') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500);
-      if (['u', 'send', 'inv'].indexOf(k) < 0 || !(k === 'inv' ? /^[A-Z2-9]{10}$/ : /^[a-z][a-z0-9._]{2,29}$/).test(val)) return;
+      if (['u', 'send', 'inv', 'num'].indexOf(k) < 0 || !(k === 'inv' ? /^[A-Z2-9]{10}$/ : k === 'num' ? /^\d{12}$/ : /^[a-z][a-z0-9._]{2,29}$/).test(val)) return;
       localStorage.setItem('fz-pm', JSON.stringify({ k: k, v: val, text: k === 'send' ? tx : '', t: Date.now() }));
     } catch (e) {}
   })();
@@ -3221,7 +3228,9 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     }
     function tgl(label, sub, on, fn) { var l = el('label', 'fb-tgl'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = on; var t = el('span', ''); t.appendChild(el('b', '', label)); t.appendChild(el('small', '', sub)); l.appendChild(t); l.appendChild(i); i.addEventListener('change', async function () { try { await fn(i.checked); } catch (e) { i.checked = !i.checked; toast(e.message, 3000); } }); return l; }
     function render() {
-      body.replaceChildren(); body.appendChild(el('div', 'secp-s', 'Username'));
+      body.replaceChildren(); var vb = el('button', 'fb-big'); vb.type = 'button'; vb.appendChild(el('b', '', 'Lihat cara membuat tautan')); vb.appendChild(el('small', '', 'Video contoh 10 detik')); vb.addEventListener('click', linkTutorial); body.appendChild(vb);
+      if (ct.me && ct.me.number) { body.appendChild(el('div', 'secp-s', 'Tautan nomor Partical')); body.appendChild(row('Tautan nomor ' + fmtPm(ct.me.number), linkBase() + '/+07' + ct.me.number)); body.appendChild(el('p', 'secp-f', '+07 adalah tanda bahwa ini nomor Partical Message, bukan nomor HP. Siapa pun yang memegang tautan ini bisa mengajukan chat denganmu, jadi bagikan seperlunya.')); }
+      body.appendChild(el('div', 'secp-s', 'Username'));
       var c = el('div', 'secp-card'), inp = document.createElement('input'); inp.className = 'fb-in'; inp.value = d.username || ''; inp.placeholder = 'contoh: ana.putri'; inp.maxLength = 30; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.autocomplete = 'off';
       c.appendChild(inp); c.appendChild(el('div', 'secp-l', '3–30 karakter: huruf kecil, angka, titik, atau garis bawah. Diawali huruf. Username tidak memuat nomor teleponmu.'));
       var sv = el('button', 'fb-btn', 'Simpan username'); sv.type = 'button'; sv.addEventListener('click', async function () { sv.disabled = true; try { var r = await capi({ op: 'lnkset', username: inp.value }); d.username = r.username; d.on = r.on; toast('Username disimpan'); render(); } catch (e) { toast(e.message, 3500); } sv.disabled = false; });
@@ -3243,12 +3252,20 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     }
     render();
   }
+  function linkTutorial() { /* video contoh 16:9, 10 detik, H.264 */
+    var sh = pgShell('Cara membuat tautan'), b = sh.body, box = el('div', 'tut-box'), v = document.createElement('video');
+    v.src = 'video/cara-tautan.mp4'; v.poster = 'video/cara-tautan.jpg'; v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('controlslist', 'nodownload'); box.appendChild(v); b.appendChild(box);
+    b.appendChild(el('div', 'secp-s', 'Langkah singkat'));
+    ['Buka tab Saya, pilih Tautan & Username.', 'Buat username lalu aktifkan tautan.', 'Salin, bagikan, atau tampilkan QR.', 'Tautan nomor: alamat/+07 lalu nomor Partical 12 digit. +07 hanya tanda nomor Partical.', 'Penerima menekan Mulai chat. Tidak ada pesan terkirim otomatis.'].forEach(function (t, i) { b.appendChild(el('div', 'secp-card fb-tx', (i + 1) + '. ' + t)); });
+    b.appendChild(el('p', 'secp-f', 'Semua nama dan nomor di video hanya contoh. Bingung? Tanya Faisal AI, dia akan kasih contoh bentuk tautannya.'));
+  }
   async function linkRun(n) {
     var raw = null; try { raw = localStorage.getItem('fz-pm'); } catch (e) { return; } if (!raw) return;
     var o; try { o = JSON.parse(raw); } catch (e) { localStorage.removeItem('fz-pm'); return; }
     if (!o || Date.now() - o.t > 600000) { localStorage.removeItem('fz-pm'); return; }
     if (!auth.session || !ctOn()) { if (n < 6) setTimeout(function () { linkRun(n + 1); }, 1500); return; }
     localStorage.removeItem('fz-pm');
+    if (o.k === 'num') { ct.pendingAdd = o.v; ctRefresh(); return; } /* tautan nomor +07: pakai alur tambah kontak yang sudah ada */
     var key = o.k === 'inv' ? { code: o.v } : { username: o.v }, d;
     try { d = await capi(Object.assign({ op: 'lnkpeek' }, key)); } catch (e) { toast(e.message || 'Tautan tidak tersedia.', 3500); return; }
     var m = el('div', 'secm'); m.id = 'lk-card'; var c = el('div', 'secm-c lk-c'); var av = el('div', 'lk-av');
@@ -4556,11 +4573,14 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   }
   function luhnD(p) { var sum = 0, i; for (i = 0; i < p.length; i++) { var d = +p[p.length - 1 - i]; if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; } sum += d; } return String((10 - (sum % 10)) % 10); }
   function numOk(n) { return /^\d{12}$/.test(n) && luhnD(n.slice(0, 11)) === n[11]; }
+  /* Nomor Partical diawali +07 (tanda nomor Partical, bukan nomor HP). Nomor tersimpan tetap 12 digit; +07 hanya awalan tampilan dan awalan yang diterima saat memasukkan/menempel nomor atau tautan. */
+  function pmNum(t) { t = String(t || '').replace(/%2B/gi, '+'); var m = /\+\s*07[\s-]*([\d\s-]+)/.exec(t), d = (m ? m[1] : t).replace(/\D/g, ''); if (!m && d.length === 14 && d.slice(0, 2) === '07') d = d.slice(2); return d; }
+  function fmtPm(n) { n = String(n || ''); return n ? '+07 ' + fmtNum(n) : ''; }
   function fmtNum(n) { return String(n || '').replace(/(\d{4})(?=\d)/g, '$1 '); }
   function vfb() { var i = document.createElement('img'); i.src = 'img/centang-blue.png'; i.alt = 'Developer terverifikasi'; i.className = 'vfb'; return i; }
   function vgb() { var i = document.createElement('img'); i.src = 'img/centang-green.png'; i.alt = 'Terverifikasi'; i.className = 'vfb'; return i; }
   function nmb(b, c) { if (c && c.vf) b.appendChild(vfb()); else if (c && c.vg) b.appendChild(vgb()); return b; }
-  function dname(c) { var n = ((c.first || '') + ' ' + (c.last || '')).trim(); return n || c.name || fmtNum(c.number) || 'Pengguna baru'; }
+  function dname(c) { var n = ((c.first || '') + ' ' + (c.last || '')).trim(); return n || c.name || fmtPm(c.number) || 'Pengguna baru'; }
   function seenMap() { try { return JSON.parse(localStorage.getItem('fz-seen-' + myUid()) || '{}') || {}; } catch (e) { return {}; } }
   function markSeen(id, ts) { try { var m = seenMap(); if (!m[id] || m[id] < ts) { m[id] = ts; localStorage.setItem('fz-seen-' + myUid(), JSON.stringify(m)); } } catch (e) {} }
   function unreadOf(c) { return !!(c.lastMsg && c.lastMsg.from !== myUid() && c.lastMsg.ts > (seenMap()[c.id] || 0)); }
@@ -4589,11 +4609,11 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     f.querySelector('h3').textContent = opts.title;
     f.n.value = fmtNum(opts.number || ''); if (opts.lockNumber) { f.n.readOnly = true; }
     f.f.value = opts.first || ''; f.l.value = opts.last || '';
-    f.n.addEventListener('input', function () { var v = f.n.value.replace(/\D/g, '').slice(0, 12); f.n.value = fmtNum(v); });
+    f.n.addEventListener('input', function () { var v = pmNum(f.n.value).slice(0, 12); f.n.value = fmtNum(v); });
     f.querySelector('.cancel').addEventListener('click', function () { dlg.hidden = true; });
     f.addEventListener('submit', async function (e) {
       e.preventDefault(); er.textContent = '';
-      var first = f.f.value.trim(), last = f.l.value.trim(), num = f.n.value.replace(/\D/g, '');
+      var first = f.f.value.trim(), last = f.l.value.trim(), num = pmNum(f.n.value);
       if (!opts.lockNumber && !numOk(num)) { er.textContent = 'Nomornya tidak valid. Cek lagi 12 digitnya.'; return; }
       var btn = f.querySelector('.pri'); btn.disabled = true;
       try { await opts.save(first, last, num); dlg.hidden = true; } catch (x) { er.textContent = x.message; }
@@ -4629,7 +4649,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     oks.forEach(function (c) {
       var b = el('button', 'ct-item'); b.type = 'button';
       var tx = el('div', 'ct-tx'); tx.appendChild(nmb(el('b', '', dname(c)), c));
-      tx.appendChild(el('span', '', c.lastMsg ? (c.lastMsg.from === myUid() ? 'Kamu: ' : '') + c.lastMsg.text : fmtNum(c.number)));
+      tx.appendChild(el('span', '', c.lastMsg ? (c.lastMsg.from === myUid() ? 'Kamu: ' : '') + c.lastMsg.text : fmtPm(c.number)));
       b.appendChild(mkAv(c)); b.appendChild(tx);
       if (unreadOf(c)) b.appendChild(el('span', 'ct-dot'));
       b.addEventListener('click', function () { openThread(c); });
@@ -4639,7 +4659,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       sBody.appendChild(el('div', 'ct-h', 'Diblokir'));
       ct.blocked.forEach(function (c) {
         var row = el('div', 'ct-item static'); var tx = el('div', 'ct-tx');
-        tx.appendChild(nmb(el('b', '', dname(c)), c)); tx.appendChild(el('span', '', fmtNum(c.number)));
+        tx.appendChild(nmb(el('b', '', dname(c)), c)); tx.appendChild(el('span', '', fmtPm(c.number)));
         row.appendChild(mkAv(c)); row.appendChild(tx);
         var x = el('button', 'ct-btn', 'Buka blokir'); x.type = 'button';
         x.addEventListener('click', async function () { try { await capi({ op: 'unblock', id: c.id }); await ctRefresh(); } catch (e) { toast(e.message); } });
@@ -4801,7 +4821,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   var qrStream = null, qrTimer = 0;
   function stopCam() { clearInterval(qrTimer); qrTimer = 0; if (qrStream) { qrStream.getTracks().forEach(function (t) { t.stop(); }); qrStream = null; } var v = qrs.querySelector('video'); if (v) v.srcObject = null; }
   function myAddUrl() { return location.origin + '/?add=' + ((ct.me && ct.me.number) || ''); }
-  function parseAdd(t) { t = String(t || ''); var m = /[?&]add=(\d{12})/.exec(t) || /^\s*(\d{4}\s?\d{4}\s?\d{4})\s*$/.exec(t); var n = m ? m[1].replace(/\D/g, '') : ''; return numOk(n) ? n : ''; }
+  function parseAdd(t) { t = String(t || ''); var m = /[?&]add=(\d{12})/.exec(t) || /^\s*(\d{4}\s?\d{4}\s?\d{4})\s*$/.exec(t); var n = m ? m[1].replace(/\D/g, '') : ''; if (!n && /\+\s*07|%2B07/i.test(t)) n = pmNum(t); return numOk(n) ? n : ''; }
   function gotAdd(n) {
     if (n === (ct.me && ct.me.number)) { toast('Itu kode QR milikmu sendiri'); return; }
     stopCam(); addContactDialog(n);
@@ -4809,7 +4829,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function drawQr(box) {
     box.replaceChildren(); var me = ct.me || {};
     var card = el('div', 'qr-card'); var cv = document.createElement('canvas'); cv.width = cv.height = 280; card.appendChild(cv);
-    card.appendChild(el('b', '', me.name || 'Kamu')); card.appendChild(el('span', '', fmtNum(me.number) || ''));
+    card.appendChild(el('b', '', me.name || 'Kamu')); card.appendChild(el('span', '', fmtPm(me.number) || ''));
     box.appendChild(card);
     box.appendChild(el('p', 'qr-note', 'Tunjukkan kode ini ke temanmu. Setelah dipindai, kamu langsung tersimpan di kontaknya. Jangan tunjukkan ke orang yang tidak kamu kenal.'));
     var row = el('div', 'qr-act'), cp = el('button', 'btn', 'Salin tautan'), sh = el('button', 'btn', 'Bagikan'); cp.type = sh.type = 'button';
@@ -5037,7 +5057,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     markSeen(c.id, (c.lastMsg && c.lastMsg.ts) || 0); renderPm();
     try { paintHeadRing(); loadStatus(false); } catch (e) {}
     var hav = view.querySelector('.ct-av'); hav.textContent = (dname(c)[0] || '?').toUpperCase(); if (c.group) { hav.classList.add('gav'); hav.dataset.uid = c.id; phPaint(hav); } else { hav.classList.remove('gav'); hav.dataset.uid = c.id; phPaint(hav); }
-    view.querySelector('.nm').textContent = dname(c); if (c.vf) view.querySelector('.nm').appendChild(vfb()); else if (c.vg) view.querySelector('.nm').appendChild(vgb()); view.querySelector('.sb').textContent = c.group ? ((c.members || []).length + ' anggota') : fmtNum(c.number); view.querySelector('.sb').classList.remove('on'); ct.pres = null; applyWp(); if (!c.group) loadPresence();
+    view.querySelector('.nm').textContent = dname(c); if (c.vf) view.querySelector('.nm').appendChild(vfb()); else if (c.vg) view.querySelector('.nm').appendChild(vgb()); view.querySelector('.sb').textContent = c.group ? ((c.members || []).length + ' anggota') : fmtPm(c.number); view.querySelector('.sb').classList.remove('on'); ct.pres = null; applyWp(); if (!c.group) loadPresence();
     view.hidden = false; vTa.value = draftOf(c.id); vTa.style.height = 'auto'; if (vTa.value) vTa.style.height = Math.min(112, vTa.scrollHeight) + 'px';
     vLog.appendChild(el('div', 'pt-note', 'Obrolan dengan teman. Jangan bagikan data pribadi ke orang yang belum kamu kenal.'));
     pmCacheLoad(c).then(function (warm) { return pollThread(true, warm); }).then(schedulePoll); fzReset();
@@ -5073,7 +5093,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     var c = ct.thread; if (!c) return;
     if (c.group) { openGroupInfo(c); return; } var b = info.querySelector('.info-body'); b.replaceChildren(); b.classList.remove('wa');
     var av = mkAv(c, 'big'); av.addEventListener('click', function () { var p = phGet(c.id); if (p && p.data) secureView(p.data, 'Foto profil'); }); b.appendChild(av);
-    b.appendChild(nmb(el('h3', '', dname(c)), c)); b.appendChild(el('p', 'info-num', fmtNum(c.number)));
+    b.appendChild(nmb(el('h3', '', dname(c)), c)); b.appendChild(el('p', 'info-num', fmtPm(c.number)));
     var meds = threadMedia().filter(function (m) { return mediaCache[m.id]; }), all = threadMedia();
     var mr = el('button', 'info-row'); mr.type = 'button'; mr.appendChild(el('span', '', 'Media dan stiker')); mr.appendChild(el('small', '', all.length + '  ›'));
     mr.addEventListener('click', function () { if (meds.length) mediaGrid(meds); else toast('Belum ada media di obrolan ini'); }); b.appendChild(mr);
@@ -6856,6 +6876,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     featRow(b, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 'Akun saya', 'Profil, limit Faisal AI, paket Free/Pro', openAcct); b.lastChild.classList.add('acct');
     featRow(b, '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 'Perangkat & Aktivitas Login', 'Perangkat yang masuk, login baru, akhiri sesi', secPage);
     featRow(b, '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 'Tautan & Username', 'Bagikan profil atau tautan chat, QR code', linkPage);
+    featRow(b, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>', 'Cara membuat tautan', 'Video contoh 16:9, 10 detik', linkTutorial);
     featRow(b, '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>', 'Bantuan & Umpan Balik', 'Laporkan bug, kirim saran, lihat laporan saya', fbPage);
     featRow(b, '', 'Verifikasi kepercayaan', (vfLabel() ? 'Status: ' + vfLabel()[0] : 'Dapatkan centang hijau Premium'), openVerif); b.lastChild.querySelector('svg').replaceWith(Object.assign(document.createElement('img'), { src: 'img/centang-green.png', alt: '' }));
     featRow(b, '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>', 'Langganan', 'Jelajahi keuntungan premium', openAcct);
@@ -6898,7 +6919,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (ct.me.vf || ct.me.vg) { var vb = el('div', 'prof-vb'); vb.appendChild(nmb(el('b', '', ct.me.name || 'Kamu'), ct.me)); vb.appendChild(el('span', '', ct.me.vf ? 'Developer terverifikasi' : 'Terverifikasi')); b.appendChild(vb); }
     pRow(b, 'Nama', 'name', 'Atur namamu', 24); pRow(b, 'Tentang', 'about', 'Atur isi Tentang', 140);
     var un = el('div', 'prow'); un.appendChild(el('b', '', 'Nama pengguna')); un.appendChild(el('span', 'ph', 'Segera hadir')); un.style.opacity = '.6'; b.appendChild(un);
-    var ph = el('div', 'prow'); ph.appendChild(el('b', '', 'Nomor kontak')); ph.appendChild(el('span', '', fmtNum(ct.me.number || '') || '-'));
+    var ph = el('div', 'prow'); ph.appendChild(el('b', '', 'Nomor kontak')); ph.appendChild(el('span', '', fmtPm(ct.me.number || '') || '-'));
     ph.addEventListener('click', function () { copyText(ct.me.number || '').then(function () { toast('Nomor disalin'); }, function () {}); }); b.appendChild(ph);
     var qr = el('div', 'prow'); qr.appendChild(el('b', '', 'Kode QR')); qr.appendChild(el('span', '', 'Tampilkan atau pindai')); qr.addEventListener('click', function () { openQr('mine'); }); b.appendChild(qr);
     pRow(b, 'Tautan', 'link', 'Tambah tautan', 200, 'contoh: instagram.com/namamu');
@@ -7174,7 +7195,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     var c = ct.thread; if (!c || c.group) return;
     var sb = view.querySelector('.sb'), d = ct.pres || {};
     if (ct.ty) { sb.textContent = 'sedang mengetik…'; sb.classList.add('on'); return; }
-    sb.textContent = d.on ? 'online' : d.seen ? 'terakhir online ' + lastSeenText(d.seen) : fmtNum(c.number);
+    sb.textContent = d.on ? 'online' : d.seen ? 'terakhir online ' + lastSeenText(d.seen) : fmtPm(c.number);
     sb.classList.toggle('on', !!d.on);
   }
   async function loadPresence() {
