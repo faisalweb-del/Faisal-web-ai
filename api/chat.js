@@ -1,7 +1,7 @@
 // Server kecil untuk Faisal AI (Vercel Serverless Function).
 // Penyedia AI: OpenRouter saja (env OPENROUTER_API_KEY). Tidak memakai Gemini / Google AI Studio.
 // Key disimpan di environment variable, tidak pernah dikirim ke browser.
-const PERSONA = require('./persona.js');
+const PERSONA = require('./_persona.js');
 const L = require('./_lib.js');
 
 // Daftar model OpenRouter, dicoba berurutan kalau yang pertama gagal. Pisahkan dengan koma di FAISAL_MODELS.
