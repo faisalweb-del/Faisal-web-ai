@@ -86,6 +86,8 @@ function luhnDigit(p) {
   for (let i = 0; i < p.length; i++) { let d = +p[p.length - 1 - i]; if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; } sum += d; }
   return String((10 - (sum % 10)) % 10);
 }
+// Nomor Partical diawali +07 (tanda, bukan nomor HP). Terima dengan/tanpa awalan; yang tersimpan tetap 12 digit.
+function pmNum(t) { t = String(t || '').replace(/%2B/gi, '+'); const m = /\+\s*07[\s-]*([\d\s-]+)/.exec(t); let d = (m ? m[1] : t).replace(/\D/g, ''); if (!m && d.length === 14 && d.slice(0, 2) === '07') d = d.slice(2); return d; }
 function validNum(n) { return /^\d{12}$/.test(n) && luhnDigit(n.slice(0, 11)) === n[11]; }
 function genNum() {
   let p = String(crypto.randomInt(1, 10));
@@ -642,7 +644,7 @@ module.exports = async function handler(req, res) {
     if (op === 'newnumber') return L.bad(res, 403, 'Nomor tidak bisa diganti.');
 
     if (op === 'add') { // simpan kontak langsung tersambung, tanpa menunggu diterima. Nama sementara = nomor kalau tidak diisi
-      const num = String(b.number || '').replace(/\D/g, ''), first = clean(b.first, 24), last = clean(b.last, 24);
+      const num = pmNum(b.number), first = clean(b.first, 24), last = clean(b.last, 24);
       if (!validNum(num)) return L.bad(res, 400, 'Nomornya tidak valid. Cek lagi 12 digitnya.');
       if (num === mine.number) return L.bad(res, 400, 'Itu nomor kamu sendiri.');
       if (hit('add' + me, 40, 24 * 3600 * 1000)) return L.bad(res, 429, 'Batas tambah kontak hari ini sudah habis. Coba lagi besok.');
