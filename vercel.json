@@ -52,6 +52,22 @@
     {
       "source": "/.well-known/assetlinks.json",
       "destination": "/api/assetlinks"
+    },
+    {
+      "source": "/send",
+      "destination": "/link.html"
+    },
+    {
+      "source": "/invite/:code",
+      "destination": "/link.html"
+    },
+    {
+      "source": "/@:u",
+      "destination": "/link.html"
+    },
+    {
+      "source": "/:u([a-z][a-z0-9._]{2,29})",
+      "destination": "/link.html"
     }
   ]
 }

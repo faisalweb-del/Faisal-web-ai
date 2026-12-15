@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0F17">
+<title>Partical Message</title>
+<link rel="icon" href="img/pm-192.png">
+<style>
+:root { --bg: #0B0F17; --card: #131a2b; --line: rgba(255,255,255,.10); --fg: #eef1fb; --muted: #9aa5c4; --accent: #8fa2ff; --accent-ink: #0B0F17; --soft: rgba(143,162,255,.16); color-scheme: dark; }
+@media (prefers-color-scheme: light) { :root { --bg: #f2f4fa; --card: #ffffff; --line: rgba(20,30,70,.10); --fg: #131a2b; --muted: #5b6585; --accent: #3f55d6; --accent-ink: #fff; --soft: rgba(63,85,214,.10); color-scheme: light; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: pan-x pan-y; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 55% at 12% -5%, rgba(90,120,255,.28), transparent 62%), radial-gradient(80% 45% at 100% 100%, rgba(170,90,255,.18), transparent 64%), var(--bg); }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-weight: 700; letter-spacing: .2px; }
+.brand img { width: 40px; height: 40px; border-radius: 12px; }
+.card { width: min(100%, 400px); background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px 22px; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.28); animation: up .28s ease-out both; }
+@keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.av { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; font-size: 38px; font-weight: 700; color: var(--accent); background: var(--soft); overflow: hidden; }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none; }
+h1 { margin: 0; font-size: 22px; } .un { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.msg { margin: 16px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--soft); text-align: left; font-size: 14.5px; white-space: pre-wrap; word-break: break-word; }
+.msg small { display: block; color: var(--muted); margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+.btns { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+a.btn { display: block; padding: 14px; border-radius: 14px; font-weight: 600; text-decoration: none; color: var(--fg); background: var(--soft); }
+a.btn.pri { background: var(--accent); color: var(--accent-ink); }
+.foot { margin-top: 18px; color: var(--muted); font-size: 12.5px; text-align: center; max-width: 360px; } .foot a { color: var(--muted); }
+.sk { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+</style>
+</head>
+<body>
+<div class="brand"><img src="img/pm-192.png" alt="" width="40" height="40"><span>Partical Message</span></div>
+<main class="card" id="card" aria-live="polite"><div class="av" id="av"><span class="sk">…</span></div><h1 id="nm">Memuat…</h1><p class="un" id="un"></p><div id="extra"></div><div class="btns" id="btns"></div></main>
+<p class="foot">Tautan ini hanya menampilkan nama dan username. Nomor telepon tidak dibagikan, dan tidak ada pesan yang terkirim sebelum kamu menekan tombol di aplikasi. <a href="privasi.html">Privasi</a></p>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var path = location.pathname.replace(/\/+$/, ''), qs = new URLSearchParams(location.search), kind = '', val = '', text = '';
+  var m;
+  if (path === '/send') { kind = 'send'; val = String(qs.get('to') || '').toLowerCase().replace(/^@/, ''); text = String(qs.get('text') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500); }
+  else if ((m = /^\/invite\/([A-Za-z0-9]{6,20})$/.exec(path))) { kind = 'inv'; val = m[1].toUpperCase(); }
+  else if ((m = /^\/@?([A-Za-z0-9._]{1,40})$/.exec(path))) { kind = 'u'; val = m[1].toLowerCase(); }
+  var validU = /^[a-z][a-z0-9._]{2,29}$/.test(val), validC = /^[A-Z2-9]{10}$/.test(val);
+  var ok = (kind === 'inv') ? validC : (kind && validU);
+  var appUrl = '/?pm=' + encodeURIComponent(kind + '|' + val + '|' + text);
+  // Sudah di dalam aplikasi terpasang (TWA/PWA): langsung teruskan ke aplikasi
+  try { if (ok && (matchMedia('(display-mode: standalone)').matches || /^android-app:/.test(document.referrer))) { location.replace(appUrl); return; } } catch (e) {}
+  function btn(label, href, pri) { var a = document.createElement('a'); a.className = 'btn' + (pri ? ' pri' : ''); a.href = href; a.textContent = label; $('btns').appendChild(a); }
+  function notFound() { document.title = 'Tautan tidak tersedia · Partical Message'; $('av').textContent = '?'; $('nm').textContent = 'Tautan tidak tersedia'; $('un').textContent = ''; $('extra').innerHTML = '<p class="sub">Pengguna tidak ditemukan, atau tautan ini sudah dimatikan oleh pemiliknya.</p>'; btn('Buka Partical Message', '/', true); }
+  if (!ok) { notFound(); return; }
+  fetch('/api/links?' + (kind === 'inv' ? 'code=' : 'u=') + encodeURIComponent(val), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.found) { notFound(); return; }
+    document.title = d.name + ' · Partical Message';
+    $('nm').textContent = d.name; $('un').textContent = '@' + d.username;
+    var av = $('av'); av.textContent = '';
+    if (d.photo && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo)) { var im = new Image(); im.alt = ''; im.src = d.photo; av.appendChild(im); } else av.textContent = (d.name || '?').trim().charAt(0).toUpperCase() || '?';
+    if (kind === 'send' && text) { var bx = document.createElement('div'); bx.className = 'msg'; var s = document.createElement('small'); s.textContent = 'Pesan awal (belum terkirim)'; bx.appendChild(s); bx.appendChild(document.createTextNode(text)); $('extra').appendChild(bx); }
+    var p = document.createElement('p'); p.className = 'sub'; p.textContent = kind === 'send' ? 'Buka di Partical Message untuk mulai chat. Kamu yang menentukan kapan pesan dikirim.' : 'Buka di Partical Message untuk melihat profil dan memulai chat.'; $('extra').appendChild(p);
+    btn('Buka di Partical Message', appUrl, true);
+    btn('Masuk atau daftar', appUrl, false);
+  }).catch(function () { notFound(); });
+})();
+</script>
+</body>
+</html>

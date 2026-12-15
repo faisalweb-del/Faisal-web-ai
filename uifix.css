@@ -86,3 +86,67 @@ body.wc .ptview .ct-head { background: var(--wc-bar) !important; }
 .pcd-b { position: relative; z-index: 3; display: flex; background: var(--surface, #131925); }
 .pcd-b button { flex: 1; height: 56px; border: 0; background: transparent; color: var(--accent); display: grid; place-items: center; }
 @keyframes pvxIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ===== Keamanan: peringatan login baru + halaman Perangkat & Aktivitas Login ===== */
+.secm { position: fixed; inset: 0; z-index: 9995; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 20px; }
+.secm-c { width: min(100%, 380px); background: var(--surface, #131925); color: var(--fg); border-radius: 18px; padding: 20px 18px 14px; box-shadow: 0 16px 48px rgba(0,0,0,.5); }
+.secm-c h3 { margin: 0 0 10px; font: 700 19px var(--f-display); } .secm-c p { margin: 0 0 10px; font: 400 14.5px/1.45 var(--f-body); white-space: pre-line; color: var(--fg); }
+.secm-b { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.secm-b button, .secp-a button, .secp-all { border: 0; border-radius: 12px; padding: 12px; font: 600 15px var(--f-body); background: var(--surface-2, #1b2333); color: var(--fg); }
+.secm-b button.pri, .secp-a button.pri { background: var(--accent); color: #fff; }
+.secp { position: fixed; inset: 0; z-index: 9985; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; animation: ptSlideIn .24s cubic-bezier(.2,.8,.25,1) both; }
+.secp-top { display: flex; align-items: center; gap: 4px; padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 6px; min-height: 56px; box-sizing: border-box; }
+.secp-top h2 { margin: 0 0 0 4px; font: 600 18px var(--f-body); } .secp-x { width: 42px; height: 42px; border: 0; background: transparent; color: var(--fg); display: grid; place-items: center; }
+.secp-b { flex: 1; overflow-y: auto; padding: 0 14px calc(28px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
+.secp-s { margin: 18px 4px 8px; font: 600 13px var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.secp-card { background: var(--surface); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+.secp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .secp-h strong { font: 600 16px var(--f-body); }
+.secp-l { font: 400 13.5px/1.5 var(--f-body); color: var(--muted); }
+.secp-chip { flex: none; font: 600 11.5px var(--f-body); padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.secp-chip.me { background: var(--accent-soft); color: var(--accent); } .secp-chip.new { background: rgba(255,170,0,.18); color: #f0a500; } .secp-chip.pend { background: rgba(240,90,90,.18); color: #f05a5a; }
+.secp-a { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .secp-a button { flex: 1 1 0; padding: 10px; font-size: 14px; } .secp-a button.dng, .secp-all { color: #f05a5a; }
+.secp-all { width: 100%; margin-top: 4px; }
+.secp-log { display: flex; flex-direction: column; gap: 1px; padding: 10px 4px; border-bottom: 1px solid var(--line); } .secp-log strong { font: 600 14.5px var(--f-body); } .secp-log span, .secp-log small { font: 400 13px var(--f-body); color: var(--muted); }
+.secp-n { color: var(--muted); font: 400 14px var(--f-body); margin: 6px 4px; } .secp-f { color: var(--muted); font: 400 12.5px/1.5 var(--f-body); margin: 18px 4px 0; }
+
+/* Info kontak: foto bulat, tanpa ring warna (ring Pro/status tidak dipakai di sini). Foto penuh tetap tampil utuh saat ditekan. */
+body .info-top .ct-av.big, body .info-top .ct-av.big img, body .info-top .ct-av.big canvas { border-radius: 50% !important; }
+body .info-top .ct-av.big { box-shadow: none !important; background-image: none !important; animation: none !important; outline: 0 !important; overflow: hidden; }
+body .info-top .ct-av.big::before, body .info-top .ct-av.big::after { display: none !important; }
+
+/* ===== Liquid Glass di seluruh permukaan: menimpa latar solid abu-abu tema WeChat ===== */
+body.glass .home .ct-item, body.glass .home .ct-item.pmrow, body.glass.wc .home .ct-item, body.glass.wc .home .ct-item.pmrow, body.glass.wc .home-list .ct-item,
+body.glass .home .sp-row, body.glass .home .wc-it {
+  background: var(--g-fill) !important; border: 1px solid var(--g-edge) !important; border-radius: 20px !important;
+  margin: 0 12px 8px !important; width: calc(100% - 24px) !important; box-sizing: border-box; box-shadow: inset 0 1px 0 var(--g-hi) !important;
+}
+body.glass .home .ct-item.pmrow::after, body.glass.wc .ct-item.pmrow::after { display: none !important; }
+body.glass .home .ct-item.pmrow:active, body.glass.wc .home .ct-item.pmrow:active { background: var(--g-fill-strong) !important; }
+body.glass .home-list, body.glass.wc .home-list { padding-top: 6px; }
+/* halaman info / lembar kontak ikut kaca, bukan hitam polos */
+body.glass .ctsheet, body.glass.wc .ctsheet {
+  background:
+    radial-gradient(120% 55% at 12% -5%, rgba(90, 120, 255, .30), transparent 62%),
+    radial-gradient(90% 50% at 105% 28%, rgba(40, 205, 190, .18), transparent 62%),
+    radial-gradient(80% 45% at 0% 100%, rgba(170, 90, 255, .22), transparent 64%),
+    var(--bg) !important;
+}
+body.glass .ig, body.glass .ia button, body.glass .secp-card { background: var(--g-fill) !important; border: 1px solid var(--g-edge); box-shadow: inset 0 1px 0 var(--g-hi); }
+body.glass .ctsheet .ct-head, body.glass.wc .ctsheet .ct-head, body.glass .ctsheet .ct-top { background: transparent !important; border-bottom: 0 !important; }
+body.glass.lt .ctsheet, body.glass.lt.wc .ctsheet { background: radial-gradient(120% 55% at 12% -5%, rgba(90,120,255,.20), transparent 62%), radial-gradient(80% 45% at 0% 100%, rgba(170,90,255,.14), transparent 64%), #f2f4fa !important; }
+
+/* ===== Tautan chat + Bantuan & Umpan Balik ===== */
+.fb-in { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, #1b2333); color: var(--fg); font: 400 16px var(--f-body); -webkit-user-select: text; user-select: text; }
+.fb-f { display: block; margin: 12px 0 0; } .fb-f > span { display: block; font: 600 13px var(--f-body); color: var(--muted); margin-bottom: 2px; }
+.fb-btn { width: 100%; margin: 12px 0 0; padding: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 600 16px var(--f-body); } .fb-btn.sec { background: var(--surface); color: var(--fg); } .fb-btn:disabled { opacity: .6; }
+.fb-big { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin: 10px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--fg); text-align: left; }
+.fb-big b { font: 600 17px var(--f-body); } .fb-big small { font: 400 13px var(--f-body); color: var(--muted); }
+.fb-tgl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
+.fb-tgl span { display: flex; flex-direction: column; gap: 2px; white-space: pre-line; } .fb-tgl b { font: 600 15px var(--f-body); } .fb-tgl small { font: 400 12.5px/1.4 var(--f-body); color: var(--muted); } .fb-tgl input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.fb-item { width: 100%; text-align: left; border: 0; color: var(--fg); } .fb-tx { white-space: pre-wrap; word-break: break-word; font: 400 14.5px/1.5 var(--f-body); }
+.fb-att { display: block; width: 100%; border-radius: 12px; margin-top: 10px; }
+.secp-chip.fb-selesai { background: rgba(60,200,120,.18); color: #3cc878; } .secp-chip.fb-ditolak, .secp-chip.fb-tidak_reproduksi { background: rgba(240,90,90,.16); color: #f05a5a; } .secp-chip.fb-diperbaiki, .secp-chip.fb-ditinjau { background: var(--accent-soft); color: var(--accent); }
+.lk-url { margin: 6px 0 2px; font: 500 13.5px var(--f-body); color: var(--accent); word-break: break-all; -webkit-user-select: text; user-select: text; }
+.lk-qr { display: block; margin: 8px auto 10px; border-radius: 12px; width: 260px; height: 260px; max-width: 100%; image-rendering: pixelated; } .lk-cap { text-align: center; font-size: 12.5px !important; color: var(--muted); word-break: break-all; }
+.lk-c { text-align: center; } .lk-av { width: 88px; height: 88px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font: 700 34px var(--f-display); color: var(--accent); background: var(--accent-soft); overflow: hidden; } .lk-av img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.lk-un { color: var(--muted); margin: -6px 0 10px !important; } .lk-msg { text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); } .lk-msg small { display: block; color: var(--muted); margin-bottom: 3px; }

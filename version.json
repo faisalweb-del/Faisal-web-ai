@@ -3,6 +3,9 @@
  "download": "",
  "force": false,
  "notes": [
+  "Bantuan & Umpan Balik: laporkan bug, kirim saran, pantau status laporan",
+  "Tautan chat (username, QR, undangan) dan halaman pembuka tautan",
+  "Keamanan: Perangkat & Aktivitas Login, peringatan login baru, akhiri sesi perangkat lain",
   "Header chat ala WhatsApp, tidak bisa di-zoom, foto kontak terlindungi (kartu pratinjau + layar penuh)",
   "Tampilan: kategori chat, info kontak, dan tab Saya dirapikan; tombol Akun saya; warna status bar mengikuti tema",
   "Liquid Glass lebih realistis: lensa membiaskan isi, tepi berpendar, kilau kaca",

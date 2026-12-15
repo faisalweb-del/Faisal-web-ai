@@ -1494,7 +1494,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
 </style>
 <link rel="stylesheet" href="polish.css?v=1">
 <link rel="stylesheet" href="glass.css?v=2">
-<link rel="stylesheet" href="uifix.css?v=2">
+<link rel="stylesheet" href="uifix.css?v=6">
 <link rel="stylesheet" href="settings.css?v=1">
 <link rel="stylesheet" href="density.css?v=1">
 <script>
@@ -2361,7 +2361,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     { t: 'HD-kan foto', k: ['memperbagus', 'mempercantik', 'meningkatkan resolusi', 'menaikkan resolusi', 'upscale*', 'enhance*', 'hdkan', 'hd kan', 'menghd', 'jadi hd', 'memperjelas', 'mempertajam', 'bisa edit', 'edit foto', 'perbaiki foto', 'memperbaiki', 'bikin hd', 'buat hd', 'ubah ke hd', 'bisa hd'],
       a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hd-in fotonya" (boleh tambah 2x atau 4x). Faisal memakai upscaler AI di browser kamu. Pertama kali dipakai, HP mengunduh modelnya dulu. Upscaler ini memperjelas detail yang ada tanpa menggambar ulang, jadi wajah dan tulisan tetap sama. Untuk foto di atas sekitar 1,2 juta piksel, AI dilewati supaya HP tidak hang, dan dipakai cara perbesar plus tajamin biasa. Untuk mengubah gaya foto (anime, ganti latar, dan sejenisnya) atau bikin gambar baru, pakai fitur Generate gambar.' },
     { t: 'Generate gambar dan wallpaper', k: ['generate', 'gambar', 'wallpaper', 'walpaper', 'bikin gambar', 'buat gambar', 'buatin', 'bikinin', 'poster', 'logo', 'ilustrasi', 'avatar', 'ai image', 'ubah gaya', 'jadi anime'],
-      a: 'Bisa. Faisal bisa membuatkan gambar dan wallpaper sungguhan (model gambar terbaru lewat OpenRouter). Tinggal bilang di chat Faisal, misalnya "bikinin wallpaper kota neon malam" atau "buatkan poster kopi". Mau mengubah foto sendiri (jadi anime, ganti suasana, jadi wallpaper)? Kirim fotonya lewat tombol foto lalu bilang maunya apa. Hasilnya bisa disimpan atau langsung dipasang jadi wallpaper chat. Jatahnya terbatas per hari: Free sedikit, Pro lebih banyak (lihat menu Akun saya). Permintaan konten dewasa, wajah orang asli yang dipalsukan, dokumen palsu, dan kekerasan ekstrem tidak dibuatkan.' },
+      a: 'Fitur generate gambar dan wallpaper dengan AI sedang dimatikan sementara. Kalau kamu cuma mau ganti latar chat, pakai foto dari galerimu di Pengaturan > Chat > Wallpaper chat (tetap bisa dipakai).' },
     { t: 'Hapus background', k: ['hapus background', 'hapus latar', 'remove bg', 'removebg', 'background*', 'latar belakang', 'transparan*'],
       a: 'Bisa lewat chat Faisal: kirim foto lewat tombol foto, lalu bilang "hapus background". Pertama kali dipakai, HP perlu mengunduh model penghapus background yang cukup besar, jadi butuh koneksi dan sabar sedikit.' },
     { t: 'Format foto yang didukung', k: ['format*', 'heic', 'jpeg', 'png', 'webp', 'jenis foto', 'ukuran foto'],
@@ -2415,7 +2415,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     'EMOJI: hanya boleh memakai emoji ini: 🤭 🗿 🤣 🫰 😹 🐦 😘 🥰 😠 😒. Jangan pakai emoji lain. Pakai secukupnya, tidak setiap kalimat.',
     'TOPIK: kamu boleh ngobrol soal apa saja, termasuk di luar web ini. Tapi untuk soal web ini, jawab tepat sesuai FAKTA di bawah dan jangan menebak. Pertanyaan yang jelas-jelas berbahaya (misalnya membuat senjata atau menyakiti orang) kamu tolak dengan santai.',
     'ALAT FOTO: kalau pengunjung melampirkan foto dan minta di-HD-kan atau dihapus background-nya, web ini yang mengerjakannya otomatis dan mengirim hasilnya di chat, jadi kamu tidak perlu menjawab permintaan itu sendiri. Kalau mereka cuma bertanya caranya, jelaskan: kirim foto lewat tombol foto lalu bilang "hd-in fotonya" atau "hapus background". Jangan pernah mengaku sudah mengedit foto kalau kamu tidak melihat hasilnya.',
-    'GENERATE GAMBAR: web ini bisa membuat gambar dan wallpaper sungguhan. Kalau pengunjung minta dibuatkan gambar, wallpaper, poster, logo, atau minta foto kirimannya diubah gayanya, web ini yang mengerjakannya otomatis dan menampilkan hasilnya di chat, jadi kamu tidak perlu menjawab permintaan itu sendiri atau menulis prompt untuk mereka. Jatahnya terbatas per hari. Jangan pernah mengaku sudah membuat gambar kalau kamu tidak melihat hasilnya.',
+    'GENERATE GAMBAR: fitur membuat gambar dan wallpaper dengan AI sedang dimatikan sementara. Kalau pengunjung memintanya, bilang jujur bahwa fitur itu belum tersedia dulu (wallpaper dari foto galeri tetap bisa lewat Pengaturan). Jangan pernah mengaku bisa atau sudah membuat gambar.',
     'FOTO: pengunjung bisa mengirim foto. Lihat fotonya, jawab apa yang mereka tanyakan, dan jujur soal apa yang terlihat. Kalau mereka tanya seberapa HD, katakan apa yang terlihat (tajam atau buram, noise, kompresi) dan bahwa kamu tidak bisa mengukur resolusi pastinya dari sini. Jangan menebak identitas orang dari wajah.',
     'GAYA: jawab apa yang ditanya, tidak bertele-tele. Biasanya 1 sampai 5 kalimat. Pakai langkah bernomor hanya untuk langkah. Jangan pakai markdown tebal atau judul.',
     'BATAS (WAJIB DITAATI):',
@@ -2907,7 +2907,9 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   var GEN_MAKE = new RegExp('\\b(?:buat|bikin|generate|generat|create|desain|render|lukis|jadikan|jadiin|ubah|edit)(?:in|kan|lah|i)?\\s+(?:(?:aku|gue|gw|saya|dong|donk|tolong|sebuah|satu|1|yang|dengan|untuk|buat|dari|jadi)\\s+){0,3}' + GEN_NOUN + '\\b');
   var GEN_STYLE = /\b(?:ubah|jadikan|jadiin|ganti|edit|bikin|buat|bikinin|buatin)\w*\b.{0,40}\b(?:anime|kartun|3d|ghibli|pixar|lukisan|sketsa|cyberpunk|sinematik|pixel art|vintage|neon|warna rambut|realistis|wallpaper)\b/;
   var GEN_EDITPIC = /\b(?:ganti|ubah|edit)\w* *(?:latar|background|bg|warna|baju|rambut|suasana|cuaca|langit)\b/;
+  var GEN_ON = false; /* generate gambar/wallpaper AI dimatikan sementara (model OpenRouter tidak ditemukan). Ubah ke true untuk menyalakan lagi. */
   function genIntent(n, raw, hasPic) {
+    if (!GEN_ON) return null;
     raw = String(raw || '').trim();
     if (n.length < 6 || n.length > 420) return null;
     if (/\b(caption|deskripsi|jelaskan|artinya|cerita|puisi|kata kata|essay|saran|tips|rekomendasi|nama|ide|prompt|kode|code|html|css|lirik|pantun|quotes?|resep|bio)\b/.test(n)) return null;
@@ -3070,6 +3072,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   async function authHeaders() {
     var h = { 'content-type': 'application/json' };
     if (auth.fb) { try { var cu = auth.fb.auth().currentUser; if (cu) h.authorization = 'Bearer ' + await cu.getIdToken(); } catch (e) {} }
+    try { var sg = secGet(); if (sg) h['x-session'] = sg.sid + '.' + sg.secret; } catch (e) {}
     return h;
   }
   async function refreshUsage() {
@@ -3080,7 +3083,283 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
       if (r.ok && d) { auth.admin = !!d.admin; setUsage(d.usage); }
     } catch (e) {}
   }
-  function afterAuth() { updateGate(); if (auth.session) { refreshUsage(); refreshList(); Promise.resolve(syncPull()).then(function () { try { resumeLast(); } catch (e) {} }, function () {}); try { resumeLast(); } catch (e) {} try { ctBoot(); } catch (e) {} } else { auth.usage = null; auth.admin = false; updateSub(); } }
+  /* ===== Keamanan akun: sesi per perangkat, deteksi login baru, riwayat, pencabutan ===== */
+  function secGet() { try { var o = JSON.parse(localStorage.getItem('fz-sess') || 'null'); if (o && o.u === myUid() && o.sid && o.secret) return o; } catch (e) {} return null; }
+  function secSet(o) { try { localStorage.setItem('fz-sess', JSON.stringify(o)); } catch (e) {} }
+  async function secInfo() {
+    var i = { os: '', osv: '', model: '', browser: '', bv: '', app: String(window.__apkVer || ''), tz: '', pwa: false };
+    try { i.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    try { i.pwa = matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+    var ud = navigator.userAgentData;
+    if (ud) { try {
+      var h = await ud.getHighEntropyValues(['model', 'platformVersion', 'fullVersionList']);
+      i.os = h.platform || ud.platform || ''; i.osv = String(h.platformVersion || '').split('.')[0]; i.model = h.model || '';
+      var fv = (h.fullVersionList || []).filter(function (b) { return !/Not.?A.?Brand/i.test(b.brand); }), br = fv.filter(function (b) { return /Chrome|Edge|Firefox|Safari/.test(b.brand); })[0] || fv[0];
+      if (br) { i.browser = String(br.brand).replace('Google ', ''); i.bv = String(br.version).split('.')[0]; }
+    } catch (e) {} }
+    return i;
+  }
+  var secBusy = false, secLast = 0;
+  async function secEnsure(force) {
+    if (!auth.session || secBusy) return; var now = Date.now(); if (!force && now - secLast < 600000) return; secBusy = true;
+    try {
+      var r = await fetch('/api/security', { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ op: 'session', info: await secInfo() }) }), d = null; try { d = await r.json(); } catch (e) {}
+      if (r.ok && d) {
+        secLast = now; if (d.secret) secSet({ u: myUid(), sid: d.sid, secret: d.secret });
+        if (d.status === 'pending') secPending(); else { secPendingClose(); if (d.alert) secAlert(d.alert); secDeep(); }
+      } else if (r.status === 403 && d && d.code === 'session_revoked') secForce('Sesi perangkat ini sudah diakhiri dari perangkat lain.');
+    } catch (e) {} finally { secBusy = false; }
+  }
+  async function secCheck() {
+    if (!auth.session) return;
+    try { var r = await fetch('/api/security', { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ op: 'status' }) }); if (!r.ok) return; var d = await r.json();
+      if (d.state === 'revoked') secForce('Sesi perangkat ini telah diakhiri dari perangkat lain. Silakan masuk lagi.'); else if (d.state === 'pending') secPending(); else if (d.state === 'none') secEnsure(true); } catch (e) {}
+  }
+  function secForce(msg) {
+    try { localStorage.removeItem('fz-sess'); Object.keys(localStorage).filter(function (k) { return k.indexOf('fz-mc-') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('fz-sec-msg', msg); indexedDB.deleteDatabase('fz-sec'); } catch (e) {}
+    Promise.resolve(auth.fb && auth.fb.auth().signOut()).catch(function () {}).then(function () { location.reload(); });
+  }
+  (function () { /* 401 dari API mana pun -> periksa apakah sesi perangkat ini dicabut / menunggu persetujuan */
+    var of = window.fetch, last = 0;
+    window.fetch = function (u) { return of.apply(this, arguments).then(function (r) { try { if (r.status === 401 && typeof u === 'string' && u.indexOf('/api/') === 0 && u.indexOf('/api/security') !== 0 && Date.now() - last > 8000) { last = Date.now(); secCheck(); } } catch (e) {} return r; }); };
+  })();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) secEnsure(false); });
+  function secDeep() { try { var q = new URLSearchParams(location.search); if (q.get('security') === '1') { q.delete('security'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); secPage(); } else if (q.get('laporan') === '1') { q.delete('laporan'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); fbMine(); } } catch (e) {} }
+  function secModal(id, title, lines, btns, lock) {
+    var old = document.getElementById(id); if (old) old.remove();
+    var o = el('div', 'secm'); o.id = id; var c = el('div', 'secm-c'); c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.appendChild(el('h3', '', title));
+    lines.forEach(function (t) { c.appendChild(el('p', '', t)); }); var bar = el('div', 'secm-b');
+    btns.forEach(function (b) { var x = el('button', b.pri ? 'pri' : '', b.t); x.type = 'button'; x.addEventListener('click', function () { if (b.close !== false) o.remove(); b.fn && b.fn(); }); bar.appendChild(x); });
+    c.appendChild(bar); o.appendChild(c); if (!lock) o.addEventListener('click', function (e) { if (e.target === o) o.remove(); }); document.body.appendChild(o); return o;
+  }
+  function secWhen(ts, tz) { try { return new Date(ts).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz || undefined, timeZoneName: 'short' }); } catch (e) { return new Date(ts).toLocaleString('id-ID'); } }
+  function secAgo(ts) { var m = Math.round((Date.now() - ts) / 60000); if (m < 2) return 'Baru saja'; if (m < 60) return m + ' menit lalu'; var h = Math.round(m / 60); if (h < 24) return h + ' jam lalu'; return Math.round(h / 24) + ' hari lalu'; }
+  function secDevTxt(d) { return (d.name || 'Perangkat') + (d.os ? ' · ' + d.os + (d.osv ? ' ' + d.osv : '') : ''); }
+  function secPending() {
+    secModal('sec-pending', 'Menunggu persetujuan', ['Akun ini dibuka di perangkat ini tanpa login ulang, jadi perlu dikonfirmasi dulu.', 'Buka Partical Message di perangkat lain yang sudah masuk, lalu setujui perangkat ini di Perangkat & Aktivitas Login. Atau keluar dan masuk lagi dengan password / Google.'],
+      [{ t: 'Periksa lagi', pri: true, close: false, fn: function () { secEnsure(true); } }, { t: 'Keluar', close: false, fn: function () { secForce('Kamu keluar dari perangkat ini.'); } }], true);
+  }
+  function secPendingClose() { var o = document.getElementById('sec-pending'); if (o) o.remove(); }
+  function secAlert(a) {
+    try { if (sessionStorage.getItem('fz-sec-seen') === a.sid) return; sessionStorage.setItem('fz-sec-seen', a.sid); } catch (e) {}
+    secModal('sec-alert', 'Login Baru Terdeteksi', ['Akun Partical Message Anda baru saja digunakan pada perangkat baru.',
+      'Perangkat: ' + (a.model || a.name) + '\nSistem: ' + (a.os || '-') + (a.osv ? ' ' + a.osv : '') + '\nLokasi perkiraan: ' + a.loc + '\nWaktu: ' + secWhen(a.created, a.tz),
+      'Jika ini aktivitas Anda, Anda tidak perlu melakukan apa pun. Jika bukan Anda, segera periksa perangkat yang terhubung dan akhiri sesi yang tidak dikenal.'],
+      [{ t: 'Periksa aktivitas', pri: true, fn: secPage }, { t: 'Ini saya', fn: function () { secOp({ op: 'ack' }).catch(function () {}); } }]);
+  }
+  async function secOp(body) {
+    var r = await fetch('/api/security', { method: 'POST', headers: await authHeaders(), body: JSON.stringify(body) }), d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) { var er = new Error((d && d.error) || 'Gagal. Coba lagi.'); er.status = r.status; throw er; } return d;
+  }
+  async function secPage() {
+    var old = document.getElementById('sec-page'); if (old) old.remove();
+    var o = el('div', 'secp'); o.id = 'sec-page'; var top = el('div', 'secp-top'), bk = el('button', 'secp-x'); bk.type = 'button'; bk.setAttribute('aria-label', 'Kembali');
+    bk.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; bk.addEventListener('click', function () { o.remove(); });
+    top.appendChild(bk); top.appendChild(el('h2', '', 'Perangkat & Aktivitas Login')); var body = el('div', 'secp-b'); body.appendChild(el('p', 'secp-n', 'Memuat…')); o.appendChild(top); o.appendChild(body); document.body.appendChild(o);
+    var d; try { d = await secOp({ op: 'devices' }); } catch (e) { body.replaceChildren(el('p', 'secp-n', e.status === 401 ? 'Sesi perangkat ini belum aktif. Coba buka ulang aplikasi.' : (e.message || 'Gagal memuat.'))); return; }
+    function render() {
+      body.replaceChildren(); var me = d.devices.filter(function (x) { return x.me; })[0], others = d.devices.filter(function (x) { return !x.me; });
+      function chip(x) { var t = x.me ? 'Perangkat ini' : x.status === 'pending' ? 'Menunggu persetujuan' : (!x.acked ? 'Perangkat baru' : 'Dikenali'); return el('span', 'secp-chip ' + (x.me ? 'me' : x.status === 'pending' ? 'pend' : !x.acked ? 'new' : 'ok'), t); }
+      function card(x) {
+        var c = el('div', 'secp-card'), h = el('div', 'secp-h'); h.appendChild(el('strong', '', x.name)); h.appendChild(chip(x)); c.appendChild(h);
+        var sys = [x.os ? x.os + (x.osv ? ' ' + x.osv : '') : '', (x.browser ? x.browser + (x.bv ? ' ' + x.bv : '') : ''), x.app ? 'Aplikasi v' + x.app : (x.pwa ? 'Aplikasi terpasang' : '')].filter(Boolean).join(' · ');
+        if (sys) c.appendChild(el('div', 'secp-l', sys)); c.appendChild(el('div', 'secp-l', 'Lokasi perkiraan: ' + x.loc));
+        c.appendChild(el('div', 'secp-l', 'Login: ' + secWhen(x.created, x.tz))); c.appendChild(el('div', 'secp-l', 'Aktivitas terakhir: ' + (x.me ? 'sekarang' : secAgo(x.last))));
+        if (!x.me) { var bar = el('div', 'secp-a');
+          function act(t, cls, fn) { var b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); }
+          if (x.status === 'pending') { act('Setujui', 'pri', async function () { try { await secOp({ op: 'approve', sid: x.sid }); d = await secOp({ op: 'devices' }); render(); } catch (e) { alert(e.message); } }); act('Tolak', 'dng', async function () { if (!confirm('Tolak dan akhiri sesi perangkat ini?')) return; try { await secOp({ op: 'deny', sid: x.sid }); d = await secOp({ op: 'devices' }); render(); } catch (e) { alert(e.message); } }); }
+          else act('Akhiri sesi', 'dng', async function () { if (!confirm('Akhiri sesi di ' + x.name + '? Perangkat itu akan keluar dari akun.')) return; try { await secOp({ op: 'revoke', sid: x.sid }); d = await secOp({ op: 'devices' }); render(); } catch (e) { alert(e.message); } });
+          if (!x.acked && x.status !== 'pending') act('Ini saya', '', async function () { try { await secOp({ op: 'ack' }); d = await secOp({ op: 'devices' }); render(); } catch (e) { alert(e.message); } });
+          c.appendChild(bar); }
+        return c;
+      }
+      body.appendChild(el('div', 'secp-s', 'Perangkat ini')); if (me) body.appendChild(card(me));
+      body.appendChild(el('div', 'secp-s', 'Perangkat lain (' + others.length + ')')); if (!others.length) body.appendChild(el('p', 'secp-n', 'Tidak ada perangkat lain yang sedang masuk.')); others.forEach(function (x) { body.appendChild(card(x)); });
+      if (others.length) { var all = el('button', 'secp-all', 'Keluar dari semua perangkat lain'); all.type = 'button'; all.addEventListener('click', async function () { if (!confirm('Keluarkan akun dari semua perangkat lain? Perangkat ini tetap masuk.')) return; try { var r = await secOp({ op: 'revokeothers' }); d = await secOp({ op: 'devices' }); render(); alert(r.count + ' sesi diakhiri.'); } catch (e) { alert(e.message); } }); body.appendChild(all); }
+      body.appendChild(el('div', 'secp-s', 'Riwayat login'));
+      var LK = { new: 'Login baru', approved: 'Disetujui', denied: 'Ditolak', revoked: 'Sesi diakhiri', revoked_all: 'Keluar dari semua perangkat lain' };
+      if (!d.log.length) body.appendChild(el('p', 'secp-n', 'Belum ada riwayat.')); d.log.forEach(function (g) { var r = el('div', 'secp-log'); r.appendChild(el('strong', '', (LK[g.kind] || g.kind) + (g.status === 'pending' ? ' (menunggu persetujuan)' : ''))); r.appendChild(el('span', '', (g.kind === 'revoked_all' ? g.name + ' perangkat' : (g.name || '') + (g.os ? ' · ' + g.os + (g.osv ? ' ' + g.osv : '') : '')) + (g.loc ? ' · ' + g.loc : ''))); r.appendChild(el('small', '', secWhen(g.t, g.tz))); body.appendChild(r); });
+      body.appendChild(el('p', 'secp-f', 'Lokasi adalah perkiraan dari jaringan (IP), bukan GPS, dan bisa tidak akurat karena VPN, jaringan seluler, atau penyedia internet. Alamat IP tidak disimpan. Riwayat disimpan 90 hari dan hanya bisa dilihat pemilik akun.'));
+    }
+    render();
+  }
+  try { var sm = localStorage.getItem('fz-sec-msg'); if (sm) { localStorage.removeItem('fz-sec-msg'); setTimeout(function () { secModal('sec-msg', 'Sesi diakhiri', [sm], [{ t: 'Mengerti', pri: true }]); }, 900); } } catch (e) {}
+
+  /* ===== Tautan chat (obrolan.chat), Bantuan & Umpan Balik ===== */
+  function linkBase() { return (window.__linkBase || location.origin).replace(/\/+$/, ''); }
+  (function pmTake() { /* tautan masuk dari halaman pembuka (?pm=jenis|nilai|teks): simpan sampai sudah login */
+    try {
+      var q = new URLSearchParams(location.search), v = q.get('pm'); if (!v) return; q.delete('pm'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+      var p = v.split('|'), k = p[0], val = p[1] || '', tx = (p.slice(2).join('|') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500);
+      if (['u', 'send', 'inv'].indexOf(k) < 0 || !(k === 'inv' ? /^[A-Z2-9]{10}$/ : /^[a-z][a-z0-9._]{2,29}$/).test(val)) return;
+      localStorage.setItem('fz-pm', JSON.stringify({ k: k, v: val, text: k === 'send' ? tx : '', t: Date.now() }));
+    } catch (e) {}
+  })();
+  function pgShell(title) {
+    var o = el('div', 'secp'), top = el('div', 'secp-top'), bk = el('button', 'secp-x'); bk.type = 'button'; bk.setAttribute('aria-label', 'Kembali');
+    bk.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; bk.addEventListener('click', function () { o.remove(); });
+    top.appendChild(bk); top.appendChild(el('h2', '', title)); var body = el('div', 'secp-b'); o.appendChild(top); o.appendChild(body); document.body.appendChild(o); return { o: o, body: body };
+  }
+  async function apiPost(url, body) {
+    var r = await fetch(url, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(body) }), d = null; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) { var er = new Error((d && d.error) || 'Gagal. Coba lagi.'); er.status = r.status; er.code = d && d.code; throw er; } return d;
+  }
+  function copyTxt(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { toast('Tautan disalin'); }, function () { toast('Tidak bisa menyalin'); }); } catch (e) {} toast('Tidak bisa menyalin'); }
+  function linkShare(url, title) { if (navigator.share) { navigator.share({ title: title || 'Partical Message', url: url }).catch(function () {}); } else copyTxt(url); }
+  function linkQR(url, title) {
+    if (!window.pmQR) { toast('QR belum tersedia'); return; }
+    var m = window.pmQR(url), n = m.length, px = Math.floor(260 / (n + 8)), sz = px * (n + 8), cv = document.createElement('canvas'); cv.width = cv.height = sz; cv.className = 'lk-qr';
+    var g = cv.getContext('2d'); if (!g) { toast('QR belum bisa dibuat di perangkat ini'); return; } g.fillStyle = '#fff'; g.fillRect(0, 0, sz, sz); g.fillStyle = '#0B0F17'; for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c]) g.fillRect((c + 4) * px, (r + 4) * px, px, px);
+    var o = secModal('lk-qrm', title || 'QR Code', [], [{ t: 'Tutup', pri: true }]); var c0 = o.querySelector('.secm-c'); c0.insertBefore(cv, c0.querySelector('.secm-b')); var cap = el('p', 'lk-cap', url); c0.insertBefore(cap, c0.querySelector('.secm-b'));
+  }
+  async function linkPage() {
+    var sh = pgShell('Tautan & Username'), body = sh.body; body.appendChild(el('p', 'secp-n', 'Memuat…')); var d;
+    try { d = await capi({ op: 'lnkget' }); } catch (e) { body.replaceChildren(el('p', 'secp-n', e.message || 'Gagal memuat.')); return; }
+    function row(label, url) {
+      var c = el('div', 'secp-card'); c.appendChild(el('strong', '', label)); c.appendChild(el('div', 'lk-url', url)); var a = el('div', 'secp-a');
+      [['Salin', function () { copyTxt(url); }], ['Bagikan', function () { linkShare(url, label); }], ['QR', function () { linkQR(url, label); }]].forEach(function (x) { var b = el('button', '', x[0]); b.type = 'button'; b.addEventListener('click', x[1]); a.appendChild(b); }); c.appendChild(a); return c;
+    }
+    function tgl(label, sub, on, fn) { var l = el('label', 'fb-tgl'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = on; var t = el('span', ''); t.appendChild(el('b', '', label)); t.appendChild(el('small', '', sub)); l.appendChild(t); l.appendChild(i); i.addEventListener('change', async function () { try { await fn(i.checked); } catch (e) { i.checked = !i.checked; toast(e.message, 3000); } }); return l; }
+    function render() {
+      body.replaceChildren(); body.appendChild(el('div', 'secp-s', 'Username'));
+      var c = el('div', 'secp-card'), inp = document.createElement('input'); inp.className = 'fb-in'; inp.value = d.username || ''; inp.placeholder = 'contoh: ana.putri'; inp.maxLength = 30; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.autocomplete = 'off';
+      c.appendChild(inp); c.appendChild(el('div', 'secp-l', '3–30 karakter: huruf kecil, angka, titik, atau garis bawah. Diawali huruf. Username tidak memuat nomor teleponmu.'));
+      var sv = el('button', 'fb-btn', 'Simpan username'); sv.type = 'button'; sv.addEventListener('click', async function () { sv.disabled = true; try { var r = await capi({ op: 'lnkset', username: inp.value }); d.username = r.username; d.on = r.on; toast('Username disimpan'); render(); } catch (e) { toast(e.message, 3500); } sv.disabled = false; });
+      c.appendChild(sv); body.appendChild(c);
+      body.appendChild(el('div', 'secp-s', 'Privasi'));
+      var pc = el('div', 'secp-card');
+      pc.appendChild(tgl('Profil bisa ditemukan lewat tautan', 'Kalau dimatikan, semua tautanmu berhenti berfungsi.', d.on, async function (v) { var r = await capi({ op: 'lnkset', on: v }); d.on = r.on; render(); }));
+      pc.appendChild(tgl('Tampilkan foto profil di halaman tautan', 'Orang yang belum masuk bisa melihat fotomu.', d.photo, async function (v) { var r = await capi({ op: 'lnkset', photo: v }); d.photo = r.photo; }));
+      body.appendChild(pc);
+      if (d.username) {
+        body.appendChild(el('div', 'secp-s', 'Tautanmu')); var b0 = linkBase();
+        body.appendChild(row('Tautan profil', b0 + '/' + d.username)); body.appendChild(row('Tautan untuk memulai chat', b0 + '/send?to=' + d.username));
+        if (d.invite) body.appendChild(row('Tautan undangan', b0 + '/invite/' + d.invite));
+        else { var iv = el('button', 'fb-btn sec', 'Buat tautan undangan'); iv.type = 'button'; iv.addEventListener('click', async function () { try { var r = await capi({ op: 'lnkinvite' }); d.invite = r.invite; render(); } catch (e) { toast(e.message, 3000); } }); body.appendChild(iv); }
+        if (d.invite) { var rn = el('button', 'fb-btn sec', 'Ganti kode undangan (kode lama mati)'); rn.type = 'button'; rn.addEventListener('click', async function () { if (!confirm('Ganti kode undangan? Tautan undangan lama tidak berlaku lagi.')) return; try { var r = await capi({ op: 'lnkinvite', renew: true }); d.invite = r.invite; render(); } catch (e) { toast(e.message, 3000); } }); body.appendChild(rn); }
+        if (!window.__linkBase) body.appendChild(el('p', 'secp-f', 'Domain obrolan.chat belum dikonfigurasi di server, jadi tautan memakai alamat situs ini. Setelah domain aktif dan LINK_DOMAIN diisi, semua tautan otomatis berganti.'));
+      }
+      body.appendChild(el('p', 'secp-f', 'Membuka tautan hanya menampilkan profil. Chat baru dimulai saat penerima menekan Mulai chat, dan tidak ada pesan yang terkirim otomatis. Nomor teleponmu tidak ikut dibagikan.'));
+    }
+    render();
+  }
+  async function linkRun(n) {
+    var raw = null; try { raw = localStorage.getItem('fz-pm'); } catch (e) { return; } if (!raw) return;
+    var o; try { o = JSON.parse(raw); } catch (e) { localStorage.removeItem('fz-pm'); return; }
+    if (!o || Date.now() - o.t > 600000) { localStorage.removeItem('fz-pm'); return; }
+    if (!auth.session || !ctOn()) { if (n < 6) setTimeout(function () { linkRun(n + 1); }, 1500); return; }
+    localStorage.removeItem('fz-pm');
+    var key = o.k === 'inv' ? { code: o.v } : { username: o.v }, d;
+    try { d = await capi(Object.assign({ op: 'lnkpeek' }, key)); } catch (e) { toast(e.message || 'Tautan tidak tersedia.', 3500); return; }
+    var m = el('div', 'secm'); m.id = 'lk-card'; var c = el('div', 'secm-c lk-c'); var av = el('div', 'lk-av');
+    if (d.photo && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo)) { var im = new Image(); im.alt = ''; im.src = d.photo; av.appendChild(im); } else av.textContent = (d.name || '?').trim().charAt(0).toUpperCase() || '?';
+    c.appendChild(av); c.appendChild(el('h3', '', d.name || 'Pengguna Partical')); c.appendChild(el('p', 'lk-un', '@' + d.username));
+    if (d.self) c.appendChild(el('p', '', 'Ini tautan profilmu sendiri.'));
+    else if (d.blocked) c.appendChild(el('p', '', 'Kamu memblokir pengguna ini. Buka blokir dulu kalau ingin chat.'));
+    else if (o.text) { var bx = el('p', 'lk-msg'); bx.appendChild(el('small', '', 'Pesan awal, belum terkirim')); bx.appendChild(document.createTextNode(o.text)); c.appendChild(bx); }
+    var bar = el('div', 'secm-b'); var cl = el('button', '', 'Tutup'); cl.type = 'button'; cl.addEventListener('click', function () { m.remove(); });
+    if (!d.self && !d.blocked) {
+      var go = el('button', 'pri', d.already ? 'Buka chat' : 'Mulai chat'); go.type = 'button';
+      go.addEventListener('click', async function () {
+        go.disabled = true;
+        try {
+          var r = await capi(Object.assign({ op: 'lnkadd' }, key)); ct.pendingOpen = r.id; if (chatEl.hidden) openChat(); m.remove();
+          for (var i = 0; i < 4 && !(ct.thread && ct.thread.id === r.id); i++) { await ctRefresh(); if (ct.thread && ct.thread.id === r.id) break; await new Promise(function (ok) { setTimeout(ok, 700); }); ct.pendingOpen = r.id; }
+          if (o.text) setTimeout(function () { var ta = view.querySelector('.pt-form textarea'); if (ta) { ta.value = o.text; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); } }, 500);   // hanya mengisi kolom, tidak mengirim
+        } catch (e) { go.disabled = false; toast(e.message || 'Gagal membuka chat.', 3500); }
+      });
+      bar.appendChild(go);
+    }
+    bar.appendChild(cl); c.appendChild(bar); m.appendChild(c); m.addEventListener('click', function (e) { if (e.target === m) m.remove(); }); document.body.appendChild(m);
+  }
+
+  var FB_BUG = [['crash', 'Aplikasi crash'], ['chat_gagal', 'Chat tidak terkirim'], ['pesan_hilang', 'Pesan tidak muncul'], ['media_gagal', 'Gambar atau video gagal dimuat'], ['notifikasi', 'Notifikasi bermasalah'], ['login', 'Login bermasalah'], ['faisal_ai', 'Faisal AI error'], ['tampilan', 'Tampilan berantakan'], ['lambat', 'Aplikasi lambat'], ['fitur', 'Fitur tidak berfungsi'], ['lainnya', 'Masalah lainnya']];
+  var FB_IDEA = [['fitur_baru', 'Ide fitur baru'], ['desain', 'Saran desain'], ['pengalaman', 'Kritik pengalaman penggunaan'], ['performa', 'Permintaan peningkatan performa'], ['lainnya', 'Saran lainnya']];
+  var FB_ST = { diterima: 'Diterima', ditinjau: 'Sedang ditinjau', diperbaiki: 'Sedang diperbaiki', selesai: 'Selesai', tidak_reproduksi: 'Tidak dapat direproduksi', ditolak: 'Ditolak' };
+  function fbCat(type, id) { return ((type === 'idea' ? FB_IDEA : FB_BUG).filter(function (x) { return x[0] === id; })[0] || [0, id])[1]; }
+  function fbChip(st) { return el('span', 'secp-chip fb-' + st, FB_ST[st] || st); }
+  function fbShrink(file) { /* kecilkan gambar ke JPEG <= ~280 KB di perangkat sebelum dikirim */
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { var k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+        var q = 0.8, out = cv.toDataURL('image/jpeg', q); while (out.length > 370000 && q > 0.3) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); } out.length > 370000 ? rej(new Error('Gambar terlalu besar.')) : res(out); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('File bukan gambar yang valid.')); }; im.src = u;
+    });
+  }
+  function fbPage() {
+    var sh = pgShell('Bantuan & Umpan Balik'), b = sh.body; b.appendChild(el('p', 'secp-n', 'Ada masalah atau ide? Kirim langsung dari sini, cukup beberapa detik.'));
+    function big(t, sub, fn) { var x = el('button', 'fb-big'); x.type = 'button'; x.appendChild(el('b', '', t)); x.appendChild(el('small', '', sub)); x.addEventListener('click', fn); b.appendChild(x); return x; }
+    big('Laporkan bug', 'Crash, chat gagal terkirim, tampilan rusak, dan lainnya', function () { fbForm('bug'); });
+    big('Kirim saran', 'Ide fitur, saran desain, kritik, performa', function () { fbForm('idea'); });
+    big('Laporan saya', 'Lihat status laporan yang sudah dikirim', fbMine);
+    apiPost('/api/feedback', { op: 'whoami' }).then(function (w) { if (w.admin) big('Kelola laporan (admin)', 'Dashboard laporan dan umpan balik pengguna', fbAdmin); }).catch(function () {});
+  }
+  async function fbForm(type) {
+    var sh = pgShell(type === 'bug' ? 'Laporkan bug' : 'Kirim saran'), b = sh.body, cats = type === 'bug' ? FB_BUG : FB_IDEA, F = {};
+    function field(key, label, tag, ph, max) { var w = el('label', 'fb-f'); w.appendChild(el('span', '', label)); var i = document.createElement(tag); i.className = 'fb-in'; if (tag === 'textarea') i.rows = 3; i.placeholder = ph || ''; i.maxLength = max; F[key] = i; w.appendChild(i); b.appendChild(w); }
+    var cw = el('label', 'fb-f'); cw.appendChild(el('span', '', 'Kategori')); var sel = document.createElement('select'); sel.className = 'fb-in'; var o0 = el('option', '', 'Pilih kategori'); o0.value = ''; sel.appendChild(o0); cats.forEach(function (x) { var o = el('option', '', x[1]); o.value = x[0]; sel.appendChild(o); }); cw.appendChild(sel); b.appendChild(cw);
+    field('title', 'Judul', 'input', type === 'bug' ? 'Ringkas masalahnya' : 'Ringkas idenya', 100);
+    field('desc', 'Deskripsi', 'textarea', type === 'bug' ? 'Apa yang terjadi?' : 'Ceritakan idemu', 2000);
+    if (type === 'bug') { field('steps', 'Langkah untuk mengulang (opsional)', 'textarea', '1. … 2. …', 800); field('expected', 'Hasil yang diharapkan (opsional)', 'input', '', 800); field('actual', 'Hasil yang terjadi (opsional)', 'input', '', 800); }
+    var info = await secInfo(), diagTxt = ['Versi aplikasi: ' + (window.__apkVer || 'web'), 'Android/OS: ' + (info.os || '-') + ' ' + (info.osv || ''), 'Perangkat: ' + (info.model || '-'), 'Browser: ' + (info.browser || '-') + ' ' + (info.bv || ''), 'Halaman: ' + (typeof homeTab !== 'undefined' ? homeTab : '-'), 'Waktu laporan dan zona waktu'].join('\n');
+    var dw = el('label', 'fb-tgl'), dc = document.createElement('input'); dc.type = 'checkbox'; var dt = el('span', ''); dt.appendChild(el('b', '', 'Sertakan informasi teknis')); dt.appendChild(el('small', '', diagTxt)); dw.appendChild(dt); dw.appendChild(dc); b.appendChild(dw);
+    b.appendChild(el('p', 'secp-f', 'Tidak pernah ikut: password, token, isi pesan pribadi, atau kunci rahasia.'));
+    var fw = el('label', 'fb-f'); fw.appendChild(el('span', '', 'Screenshot (opsional)')); var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/webp'; fi.className = 'fb-in'; fw.appendChild(fi); b.appendChild(fw);
+    var sb = el('button', 'fb-btn', 'Kirim'); sb.type = 'button'; b.appendChild(sb);
+    sb.addEventListener('click', async function () {
+      var body = { op: 'submit', type: type, cat: sel.value, title: F.title.value, desc: F.desc.value };
+      if (!sel.value) return toast('Pilih kategori dulu.'); if (F.title.value.trim().length < 4) return toast('Judul minimal 4 karakter.'); if (F.desc.value.trim().length < 10) return toast('Deskripsi minimal 10 karakter.');
+      if (type === 'bug') { body.steps = F.steps.value; body.expected = F.expected.value; body.actual = F.actual.value; }
+      if (dc.checked) body.diag = { app: String(window.__apkVer || 'web'), android: (info.os || '') + ' ' + (info.osv || ''), model: info.model || '', browser: (info.browser || '') + ' ' + (info.bv || ''), page: typeof homeTab !== 'undefined' ? homeTab : '', tz: info.tz || '', lang: navigator.language || '' };
+      sb.disabled = true; sb.textContent = 'Mengirim…';
+      try {
+        if (fi.files && fi.files[0]) body.att = await fbShrink(fi.files[0]);
+        var r = await apiPost('/api/feedback', body); b.replaceChildren(); b.appendChild(el('div', 'secp-s', 'Terkirim')); var c = el('div', 'secp-card'); c.appendChild(el('strong', '', 'Terima kasih!')); c.appendChild(el('div', 'secp-l', 'ID laporan: ' + r.id)); c.appendChild(el('div', 'secp-l', 'Status: Diterima. Kamu bisa memantaunya di Laporan saya.')); b.appendChild(c);
+        var mb = el('button', 'fb-btn', 'Lihat laporan saya'); mb.type = 'button'; mb.addEventListener('click', function () { sh.o.remove(); fbMine(); }); b.appendChild(mb);
+      } catch (e) { sb.disabled = false; sb.textContent = 'Kirim'; toast(e.message, 3500); }
+    });
+  }
+  async function fbMine() {
+    var sh = pgShell('Laporan saya'), b = sh.body; b.appendChild(el('p', 'secp-n', 'Memuat…')); var d;
+    try { d = await apiPost('/api/feedback', { op: 'mine' }); } catch (e) { b.replaceChildren(el('p', 'secp-n', e.message)); return; }
+    b.replaceChildren(); if (!d.reports.length) b.appendChild(el('p', 'secp-n', 'Belum ada laporan.'));
+    d.reports.forEach(function (r) { var c = el('button', 'secp-card fb-item'); c.type = 'button'; var h = el('div', 'secp-h'); h.appendChild(el('strong', '', r.title)); h.appendChild(fbChip(r.status)); c.appendChild(h); c.appendChild(el('div', 'secp-l', r.id + ' · ' + fbCat(r.type, r.cat))); c.appendChild(el('div', 'secp-l', 'Dikirim ' + secWhen(r.created))); c.addEventListener('click', function () { fbDetail(r, false); }); b.appendChild(c); });
+  }
+  function fbDetail(r, admin, after) {
+    var sh = pgShell(r.id), b = sh.body, h = el('div', 'secp-h'); h.appendChild(el('strong', '', r.title)); h.appendChild(fbChip(r.status)); b.appendChild(h);
+    b.appendChild(el('div', 'secp-l', (r.type === 'bug' ? 'Bug' : 'Saran') + ' · ' + fbCat(r.type, r.cat) + ' · ' + secWhen(r.created)));
+    function sec(t, v) { if (!v) return; b.appendChild(el('div', 'secp-s', t)); b.appendChild(el('div', 'secp-card fb-tx', v)); }
+    sec('Deskripsi', r.desc); sec('Langkah mengulang', r.steps); sec('Hasil yang diharapkan', r.expected); sec('Hasil yang terjadi', r.actual);
+    if (r.diag) sec('Informasi teknis', Object.keys(r.diag).filter(function (k) { return k !== 't'; }).map(function (k) { return k + ': ' + r.diag[k]; }).join('\n'));
+    if (r.hasAtt) { var ab = el('button', 'fb-btn sec', 'Lihat lampiran'); ab.type = 'button'; ab.addEventListener('click', async function () { try { var x = await apiPost('/api/feedback', { op: 'att', id: r.id }); if (!/^data:image\//.test(x.data)) return toast('Lampiran tidak ada'); var im = new Image(); im.src = x.data; im.className = 'fb-att'; ab.replaceWith(im); } catch (e) { toast(e.message); } }); b.appendChild(ab); }
+    b.appendChild(el('div', 'secp-s', 'Riwayat status')); (r.hist || []).slice().reverse().forEach(function (x) { var l = el('div', 'secp-log'); l.appendChild(el('strong', '', FB_ST[x.status] || x.status)); if (x.reason) l.appendChild(el('span', '', 'Alasan: ' + x.reason)); l.appendChild(el('small', '', secWhen(x.t) + (x.by === 'admin' ? ' · admin' : ''))); b.appendChild(l); });
+    if ((r.replies || []).length) { b.appendChild(el('div', 'secp-s', 'Tanggapan')); r.replies.forEach(function (x) { var c = el('div', 'secp-card fb-tx', x.text); c.appendChild(el('small', 'secp-l', secWhen(x.t))); b.appendChild(c); }); }
+    if (admin) {
+      b.appendChild(el('div', 'secp-s', 'Pengelolaan admin')); if (r.dupOf) b.appendChild(el('div', 'secp-l', 'Ditandai duplikat dari ' + r.dupOf));
+      (r.notes || []).forEach(function (x) { b.appendChild(el('div', 'secp-card fb-tx', 'Catatan internal: ' + x.text)); });
+      var st = document.createElement('select'); st.className = 'fb-in'; Object.keys(FB_ST).forEach(function (k) { var o = el('option', '', FB_ST[k]); o.value = k; if (k === r.status) o.selected = true; st.appendChild(o); }); b.appendChild(st);
+      function inp(ph, tag) { var i = document.createElement(tag || 'input'); i.className = 'fb-in'; i.placeholder = ph; if (tag) i.rows = 2; b.appendChild(i); return i; }
+      var why = inp('Alasan (wajib kalau Ditolak, dilihat pengguna)'), note = inp('Catatan internal (tidak dilihat pengguna)', 'textarea'), rep = inp('Tanggapan untuk pengguna', 'textarea'), dup = inp('Duplikat dari ID laporan (opsional)');
+      var sv = el('button', 'fb-btn', 'Simpan'); sv.type = 'button'; b.appendChild(sv);
+      sv.addEventListener('click', async function () { sv.disabled = true; try { await apiPost('/api/feedback', { op: 'aset', id: r.id, status: st.value, reason: why.value, note: note.value, reply: rep.value }); if (dup.value.trim()) await apiPost('/api/feedback', { op: 'adup', id: r.id, of: dup.value.trim() }); toast('Tersimpan'); sh.o.remove(); if (after) after(); } catch (e) { toast(e.message, 3500); } sv.disabled = false; });
+    }
+  }
+  async function fbAdmin() {
+    var sh = pgShell('Kelola laporan'), b = sh.body, q = document.createElement('input'); q.className = 'fb-in'; q.placeholder = 'Cari ID atau judul'; b.appendChild(q);
+    var fs = {}; [['status', 'Semua status', Object.keys(FB_ST).map(function (k) { return [k, FB_ST[k]]; })], ['type', 'Bug dan saran', [['bug', 'Bug'], ['idea', 'Saran']]], ['cat', 'Semua kategori', FB_BUG.concat(FB_IDEA.filter(function (x) { return !FB_BUG.some(function (y) { return y[0] === x[0]; }); }))]].forEach(function (f) { var s = document.createElement('select'); s.className = 'fb-in'; var o0 = el('option', '', f[1]); o0.value = ''; s.appendChild(o0); f[2].forEach(function (x) { var o = el('option', '', x[1]); o.value = x[0]; s.appendChild(o); }); fs[f[0]] = s; b.appendChild(s); });
+    var go = el('button', 'fb-btn', 'Cari'); go.type = 'button'; b.appendChild(go); var out = el('div', ''); b.appendChild(out);
+    async function load() {
+      out.replaceChildren(el('p', 'secp-n', 'Memuat…')); var d;
+      try { d = await apiPost('/api/feedback', { op: 'alist', q: q.value, status: fs.status.value, type: fs.type.value, cat: fs.cat.value }); } catch (e) { out.replaceChildren(el('p', 'secp-n', e.message)); return; }
+      out.replaceChildren(el('div', 'secp-s', d.total + ' laporan'));
+      if (d.groups.length) { out.appendChild(el('div', 'secp-s', 'Masalah serupa')); d.groups.forEach(function (g) { out.appendChild(el('div', 'secp-card fb-tx', g.count + '× ' + g.title + '\n' + g.ids.join(', '))); }); out.appendChild(el('div', 'secp-s', 'Terbaru')); }
+      d.reports.forEach(function (r) { var c = el('button', 'secp-card fb-item'); c.type = 'button'; var h = el('div', 'secp-h'); h.appendChild(el('strong', '', r.title)); h.appendChild(fbChip(r.status)); c.appendChild(h); c.appendChild(el('div', 'secp-l', r.id + ' · ' + fbCat(r.type, r.cat) + (r.dupOf ? ' · duplikat' : ''))); c.appendChild(el('div', 'secp-l', secWhen(r.created)));
+        c.addEventListener('click', async function () { try { var x = await apiPost('/api/feedback', { op: 'get', id: r.id }); fbDetail(x.report, true, load); } catch (e) { toast(e.message); } }); out.appendChild(c); });
+    }
+    go.addEventListener('click', load); load();
+  }
+
+  function afterAuth() { updateGate(); if (auth.session) { secEnsure(true); setTimeout(function () { linkRun(0); }, 1200); refreshUsage(); refreshList(); Promise.resolve(syncPull()).then(function () { try { resumeLast(); } catch (e) {} }, function () {}); try { resumeLast(); } catch (e) {} try { ctBoot(); } catch (e) {} } else { auth.usage = null; auth.admin = false; updateSub(); } }
   function showLogin() { if (chatEl.hidden) openChat(); updateGate(); }
   async function consumePhoto() {
     if (!auth.on) return true;
@@ -3100,6 +3379,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     if (location.protocol.indexOf('http') !== 0) return;
     var c = null;
     try { var r = await fetch('/api/config', { cache: 'no-store' }); c = r.ok ? await r.json() : null; } catch (e) { c = null; }
+    try { window.__linkBase = (c && c.linkBase) || ''; } catch (e) {}
     if (!c || !c.enabled) return;
     auth.on = true; auth.google = !!c.google; updateGate();
     try {
@@ -3479,7 +3759,8 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   $('#adm-free').addEventListener('click', function () { admCall('free'); });
   $('#acct-out').addEventListener('click', async function () {
     await flushSave();
-    try { Object.keys(localStorage).filter(function (k) { return k.indexOf('fz-mc-') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} /* hapus cache pesan teman saat keluar akun */
+    try { Object.keys(localStorage).filter(function (k) { return k.indexOf('fz-mc-') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} try { indexedDB.deleteDatabase('fz-sec'); } catch (e) {} /* hapus cache pesan teman + kuncinya saat keluar akun */
+    try { if (secGet()) await fetch('/api/security', { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ op: 'logout' }) }); } catch (e) {} try { localStorage.removeItem('fz-sess'); } catch (e) {}
     if (auth.fb) { try { await auth.fb.auth().signOut(); } catch (e) {} }
     try { if (call.on) endCall(''); } catch (e) {}
     stopSpeak(); closeDrawer(); closeSheets();
@@ -4668,9 +4949,34 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   function nearBottom() { return vLog.scrollHeight - vLog.scrollTop - vLog.clientHeight < 120; }
   /* Cache pesan per obrolan (40 terakhir, maks 12 obrolan): chat langsung tampil, server hanya dimintai yang baru (after/rts). */
   function pmCk(c) { return 'fz-mc-' + myUid() + '-' + c.id; }
-  function pmCacheLoad(c) {
+  /* Kunci AES-GCM 256 tidak bisa diekspor (non-extractable), disimpan di IndexedDB; cache pesan terenkripsi, tidak polos. */
+  var secKeyP = null;
+  function secKey() {
+    if (secKeyP) return secKeyP;
+    secKeyP = new Promise(function (res) {
+      try {
+        if (!window.crypto || !crypto.subtle || !window.indexedDB) return res(null);
+        var q = indexedDB.open('fz-sec', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onerror = function () { res(null); };
+        q.onsuccess = function () {
+          var db = q.result, g = db.transaction('k').objectStore('k').get('cache'); g.onerror = function () { res(null); };
+          g.onsuccess = async function () {
+            if (g.result) return res(g.result);
+            try { var k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), t = db.transaction('k', 'readwrite'); t.objectStore('k').put(k, 'cache'); t.oncomplete = function () { res(k); }; t.onerror = function () { res(null); }; } catch (e) { res(null); }
+          };
+        };
+      } catch (e) { res(null); }
+    });
+    return secKeyP;
+  }
+  function b64(u8) { var s = '', i; for (i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
+  function unb64(t) { var s = atob(t), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  async function secEnc(txt) { var k = await secKey(); if (!k) return null; var iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(txt))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return 'e1.' + b64(o); }
+  async function secDec(t) { var k = await secKey(); if (!k || String(t).slice(0, 3) !== 'e1.') return null; var u = unb64(String(t).slice(3)); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k, u.subarray(12))); }
+  async function pmCacheLoad(c) {
     try {
-      var o = JSON.parse(localStorage.getItem(pmCk(c)) || 'null'); if (!o || o.v !== 1 || !Array.isArray(o.m) || !o.m.length) return false;
+      var raw = localStorage.getItem(pmCk(c)); if (!raw) return false;
+      var js = await secDec(raw); if (!js) { localStorage.removeItem(pmCk(c)); return false; } /* format lama (polos) atau kunci hilang: buang */
+      var o = JSON.parse(js); if (!o || o.v !== 1 || !Array.isArray(o.m) || !o.m.length || ct.thread !== c) return false;
       o.m.forEach(function (m) { addPm(m, false); });
       ct.tlast = Math.max(ct.tlast || 0, o.t || 0); ct.rts = o.r || 0; vLog.scrollTop = vLog.scrollHeight;
       return Object.keys(ct.tids).length > 0;
@@ -4679,14 +4985,15 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
   var pmSaveT = 0;
   function pmCacheSave(c) {
     clearTimeout(pmSaveT);
-    pmSaveT = setTimeout(function () {
+    pmSaveT = setTimeout(async function () {
       try {
         if (ct.thread !== c) return;
         var ms = Object.keys(ct.tids).map(function (k) { return ct.tids[k]; }).filter(function (n) { return n._m && n._m.id && !n.classList.contains('sending'); }).map(function (n) { return n._m; }).sort(function (a, b) { return a.ts - b.ts; }).slice(-40);
         var js = JSON.stringify({ v: 1, t: ct.tlast, r: ct.rts || 0, m: ms }); if (js.length > 150000) return;
+        var enc = await secEnc(js); if (!enc) return; /* tanpa enkripsi tersedia: tidak menyimpan apa pun */
         var ik = 'fz-mc-idx-' + myUid(), idx = JSON.parse(localStorage.getItem(ik) || '[]').filter(function (x) { return x !== c.id; }); idx.push(c.id);
         while (idx.length > 12) localStorage.removeItem('fz-mc-' + myUid() + '-' + idx.shift());
-        localStorage.setItem(pmCk(c), js); localStorage.setItem(ik, JSON.stringify(idx));
+        localStorage.setItem(pmCk(c), enc); localStorage.setItem(ik, JSON.stringify(idx));
       } catch (e) {}
     }, 700);
   }
@@ -4733,7 +5040,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     view.querySelector('.nm').textContent = dname(c); if (c.vf) view.querySelector('.nm').appendChild(vfb()); else if (c.vg) view.querySelector('.nm').appendChild(vgb()); view.querySelector('.sb').textContent = c.group ? ((c.members || []).length + ' anggota') : fmtNum(c.number); view.querySelector('.sb').classList.remove('on'); ct.pres = null; applyWp(); if (!c.group) loadPresence();
     view.hidden = false; vTa.value = draftOf(c.id); vTa.style.height = 'auto'; if (vTa.value) vTa.style.height = Math.min(112, vTa.scrollHeight) + 'px';
     vLog.appendChild(el('div', 'pt-note', 'Obrolan dengan teman. Jangan bagikan data pribadi ke orang yang belum kamu kenal.'));
-    var warm = pmCacheLoad(c); pollThread(true, warm).then(schedulePoll); fzReset();
+    pmCacheLoad(c).then(function (warm) { return pollThread(true, warm); }).then(schedulePoll); fzReset();
   }
   function closeThread() { clearTimeout(ct.tpoll); ct.thread = null; ct.unl = {}; try { fzReset(); } catch (e) {} view.hidden = true; vMenu.hidden = true; clearPmReply(); try { spanel.hidden = true; info.hidden = true; infoG.hidden = true; } catch (e) {} renderPm(); ctRefresh(); try { if (homeEl.hidden && !window.matchMedia('(min-width: 860px)').matches) showHome(); } catch (e) {} }
   view.querySelector('.back').addEventListener('click', closeThread);
@@ -5820,6 +6127,7 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     'Blokir': '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     'Hapus kontak': '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 8l5 5m0-5l-5 5"/>'
   };
+  IC['Bagikan tautan profil'] = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
   function svgI(p) { var d = document.createElement('span'); d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; return d.firstChild; }
   function infoTidy(b) { /* info kontak: hero sederhana, aksi cepat, baris dikelompokkan; fitur jarang dipakai masuk submenu */
     var av = b.querySelector(':scope > .ct-av'), h3 = b.querySelector(':scope > h3'), nm = b.querySelector(':scope > .info-num'); if (!av || !h3) return;
@@ -5836,6 +6144,11 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     });
     var g1 = grp(['Media dan stiker', 'Cari di obrolan']), g2 = grp(['Tambah ke favorit', 'Sematkan di atas', 'Bisukan notifikasi', 'Arsipkan obrolan']), g3 = grp(['Kunci obrolan', 'Pesan hilang']);
     var g5 = grp(['Bersihkan obrolan', 'Laporkan', 'Blokir', 'Hapus kontak']);
+    if (g1 && !(ct.thread || {}).group) { /* bagikan tautan profil kontak (hanya kalau ia mengizinkan) */
+      var shr = el('button', 'info-row'); shr.type = 'button'; var shs = el('span', '', 'Bagikan tautan profil'); shs.insertBefore(svgI(IC['Bagikan tautan profil']), shs.firstChild); shr.appendChild(shs);
+      shr.addEventListener('click', async function () { try { var r = await capi({ op: 'lnkof', id: ct.thread.id }); linkShare(linkBase() + '/' + r.username, 'Profil di Partical Message'); } catch (e) { toast(e.message || 'Tautan tidak tersedia.', 2600); } });
+      g1.appendChild(shr);
+    }
     var rest = rows.filter(function (r) { return used.indexOf(r) < 0 && r._k; }); /* sisanya (Kisah, Folder, Ekspor, Ubah nama, dll) -> submenu */
     var g4 = null;
     if (rest.length) {
@@ -6541,6 +6854,9 @@ body.wc .ct-av.has, body.wc .ct-av.cav.has, body.wc .ct-av.gav.has { color: tran
     card.appendChild(nmb(el('h3', '', me.name || 'Atur namamu'), me)); card.appendChild(el('div', 'about', me.about || 'Atur isi Tentang'));
     b.appendChild(card);
     featRow(b, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 'Akun saya', 'Profil, limit Faisal AI, paket Free/Pro', openAcct); b.lastChild.classList.add('acct');
+    featRow(b, '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 'Perangkat & Aktivitas Login', 'Perangkat yang masuk, login baru, akhiri sesi', secPage);
+    featRow(b, '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 'Tautan & Username', 'Bagikan profil atau tautan chat, QR code', linkPage);
+    featRow(b, '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>', 'Bantuan & Umpan Balik', 'Laporkan bug, kirim saran, lihat laporan saya', fbPage);
     featRow(b, '', 'Verifikasi kepercayaan', (vfLabel() ? 'Status: ' + vfLabel()[0] : 'Dapatkan centang hijau Premium'), openVerif); b.lastChild.querySelector('svg').replaceWith(Object.assign(document.createElement('img'), { src: 'img/centang-green.png', alt: '' }));
     featRow(b, '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>', 'Langganan', 'Jelajahi keuntungan premium', openAcct);
     featRow(b, '<rect x="3" y="5" width="12" height="10" rx="1.5"/><rect x="17" y="9" width="4" height="8" rx="1"/><path d="M6 19h6"/>', 'Perangkat tertaut', 'Masuk dengan akun yang sama di HP lain', function () { toast('Masuk dengan akun yang sama di perangkat lain. Obrolan Faisal AI ikut tersinkron.', 4000); });

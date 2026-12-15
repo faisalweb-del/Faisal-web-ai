@@ -143,3 +143,25 @@ menu + densitas 76/76 (6 ukuran layar); boot `index.html` asli 0 error JS; sinta
 - Anti-zoom: viewport `maximum-scale=1,user-scalable=no`, `touch-action: pan-x pan-y`, blok gesturestart/cubit/ctrl+wheel.
 - Foto kontak: (1) tekan foto di daftar chat -> kartu pratinjau (`photoCard`: nama, tombol pesan + info); (2) tekan foto di menu info -> layar penuh "Foto profil" (`secureView`). Keduanya digambar di canvas + watermark (nomor sendiri disamarkan + jam), tanpa simpan/seret/tekan lama, tertutup hitam saat aplikasi tidak aktif, dan memanggil `PMNative.setSecure`.
 - Layar hitam di screenshot/rekaman TIDAK bisa dari web; butuh APK native (android/PANDUAN-FLAG-SECURE.md). Belum diuji.
+
+## 18. Keamanan akun (14 Des 2026) - file baru: api/_session.js, api/security.js, KEAMANAN-LANGKAH-DEPLOY.md; ubah: api/_lib.js (getUser), index.html, uifix.css
+- Audit: Firebase Auth + Firestore via Admin SDK di Vercel; semua endpoint lewat `L.getUser` (satu titik). Server membaca isi pesan (fitur stats, push 120 karakter) -> E2EE belum bisa tanpa mengubah fitur itu.
+- Sesi per perangkat (`sessions/{uid}/s/{sid}`, rahasia 256 bit, hash SHA-256), header `X-Session`, status active/pending/revoked. Login segar (<15 mnt) = aktif; token lama tanpa login ulang = pending (perlu disetujui perangkat lain). Perangkat pertama dipercaya. `SESSION_ENFORCE=1` memaksa sesi.
+- Login baru: push + modal "Login Baru Terdeteksi" (perangkat, sistem, lokasi perkiraan, waktu+zona), tombol Periksa aktivitas / Ini saya. Halaman "Perangkat & Aktivitas Login" (tab Saya): daftar, status Perangkat ini/Dikenali/Perangkat baru/Menunggu, akhiri sesi (konfirmasi), keluar dari semua perangkat lain, riwayat. 401 -> klien memeriksa status dan keluar otomatis kalau dicabut.
+- Cache pesan teman dienkripsi AES-GCM (kunci non-extractable di IndexedDB), dihapus saat keluar/dicabut.
+- Pengujian: 22 tes server (Firestore tiruan) lulus; tampilan klien dengan jsdom; enkripsi bolak-balik. BELUM: Firebase asli, 2+ HP sungguhan.
+
+## 19. Info kontak bulat + generate wallpaper dimatikan (14 Des 2026)
+- Foto di Info kontak: bulat, tanpa ring (penyebab ring warna = `body.pro-on .ct-av.big` proRing untuk semua avatar besar). Tekan foto -> tetap tampil utuh (persegi) di penampil terlindungi. Hanya info kontak teman; avatar lain tidak diubah.
+- Generate gambar/wallpaper AI dimatikan lewat `GEN_ON=false` (index.html); FAQ dan persona (klien + api/persona.js) dibuat jujur. Penyebab error aslinya: pesan "Model gambar tidak ditemukan di OpenRouter" = HTTP 404 -> cek `FAISAL_IMAGE_MODEL` di Vercel (model bawaan `sourceful/riverflow-v2.5-fast:free` mungkin sudah tidak ada). Wallpaper chat dari foto galeri tetap berfungsi.
+
+## 20. Liquid Glass seluruh permukaan (14 Des 2026) - file: uifix.css, index.html (v=5)
+- Penyebab "persegi hitam": `body.wc .ct-item.pmrow ... {background: var(--wc-card) !important}` + `body.wc .home-list` solid. Sekarang di `body.glass` baris daftar (`.ct-item`, `.sp-row`, `.wc-it`) jadi kartu kaca (fill translusen + tepi + kilau, tanpa blur per baris supaya ringan), pemisah dihapus; `.ctsheet` (info kontak) memakai latar gradien kaca; `.ig`, `.ia button`, `.secp-card` ikut kaca. Terang/gelap mengikuti variabel `--g-*`. Belum dilihat di HP.
+
+## 21. Tautan chat + Bantuan & Umpan Balik (14 Des 2026)
+- Audit: kontak berbasis nomor 12 digit (`numbers/{num}`), daftar kontak hanya membaca nomor dari entri kontak -> kontak via tautan disimpan tanpa nomor. Admin = `ADMIN_EMAILS`. Routing: `vercel.json` rewrites; SW tidak mencegat navigasi.
+- Server baru: `api/_links.js` (ops `lnk*` di contacts.js: lnkget/lnkset/lnkinvite/lnkpeek/lnkadd/lnkof), `api/links.js` (publik GET), `api/feedback.js` (+ `api/_push.js`). `api/config.js` menambah `linkBase` dari env `LINK_DOMAIN`. Koleksi baru: usernames, invites, reports.
+- Web: `link.html` (halaman pembuka, tema Partical, tanpa HTML dari input), rewrites `/send`, `/invite/:code`, `/@:u`, `/:u`. Klien: `?pm=` ditahan sampai login lalu kartu profil (Mulai chat), halaman Tautan & Username (salin/bagikan/QR), baris Bagikan tautan profil di Info kontak, Bantuan & Umpan Balik (form bug/saran, Laporan saya, dashboard admin).
+- Domain obrolan.chat BELUM terverifikasi tersedia. Lihat TAUTAN-OBROLAN-CHAT.md.
+- Tes: tests/security.test.js (22), tests/links-feedback.test.js (53), jsdom untuk link.html dan layar klien. BELUM: Firebase asli, HP nyata, App Links.
+- Catatan perbaikan: berkas tes di paket keamanan sebelumnya ada di api/ (akan jadi endpoint Vercel); sekarang di tests/.
