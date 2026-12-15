@@ -25,6 +25,7 @@ module.exports = async function handler(req, res) {
     enabled: true,
     firebase: L.webConfig(),
     google: process.env.LOGIN_GOOGLE === '1',
+    linkBase: /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(String(process.env.LINK_DOMAIN || '')) ? 'https://' + process.env.LINK_DOMAIN : '',   // domain tautan (mis. obrolan.chat) hanya dipakai kalau diisi
     limits: L.LIMITS,
   });
 };

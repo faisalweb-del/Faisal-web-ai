@@ -302,6 +302,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, dis: secs });
     }
     const mine = await ensureProfile(me);
+    if (typeof op === 'string' && op.indexOf('lnk') === 0) return require('./_links').handle({ op, b, res, db, me, mine, prof, cl, bl, hit, clean, L, MAX: MAX_CONTACTS });
 
     // ---------- grup ----------
     const grp = (gid) => db.collection('groups').doc(gid);

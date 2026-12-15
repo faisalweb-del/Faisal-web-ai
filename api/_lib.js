@@ -67,7 +67,12 @@ async function getUser(req) {
   }
   try {
     const d = await a.auth().verifyIdToken(m[1]);
-    return { id: d.uid, email: d.email || '', verified: !!d.email_verified };
+    const user = { id: d.uid, email: d.email || '', verified: !!d.email_verified, authTime: d.auth_time || 0 };
+    if (!req._skipSession) { // sesi perangkat harus sah (belum dicabut / belum menunggu persetujuan)
+      let g = 'ok'; try { g = await require('./_session').gate(req, user.id); } catch (e) { console.error('cek sesi gagal', e && e.message); g = process.env.SESSION_ENFORCE === '1' ? 'block' : 'ok'; }
+      if (g !== 'ok') return null;
+    }
+    return user;
   } catch (e) {
     const code = String((e && e.code) || '');
     if (/^auth\/(id-token-expired|argument-error|id-token-revoked|invalid-id-token)/.test(code)) return null;
