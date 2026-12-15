@@ -1,0 +1,276 @@
+diff --git a/OPTIMASI-FUNGSI-VERCEL.md b/OPTIMASI-FUNGSI-VERCEL.md
+new file mode 100644
+index 0000000..3dee3d2
+--- /dev/null
++++ b/OPTIMASI-FUNGSI-VERCEL.md
+@@ -0,0 +1,12 @@
++# Optimasi jumlah Serverless Function (Vercel Hobby, batas 12)
++
++Sebelum: 15 fungsi di `api/` (`persona.js` yang hanya berisi teks ikut terhitung). Sesudah: 9.
++
++- `api/persona.js` -> `api/_persona.js` (modul data; awalan `_` = bukan fungsi). `scripts/gen-persona.js` ikut diperbarui.
++- `admin`, `assetlinks`, `config`, `links`, `quota`, `sync` -> modul `api/_<nama>.js` (`links` menjadi `_links_public.js`) dan dilayani satu router `api/[...path].js`.
++  URL tetap sama (`/api/admin`, `/api/config`, ...). Isi handler tidak diubah.
++- `chat`, `assist`, `tts`, `imagine`, `contacts`, `channels`, `feedback`, `security` tetap file sendiri.
++
++Cek sebelum deploy:  `node scripts/count-functions.js`  (gagal kalau > 12)
++Tes:  `node tests/security.test.js`, `node tests/links-feedback.test.js`, `node tests/router.test.js`
++Rollback: kembalikan folder `api/`, `scripts/gen-persona.js`, `README.md`, `tests/links-feedback.test.js` ke versi lama (atau `git apply -R optimasi-fungsi.patch`).
+diff --git a/README.md b/README.md
+index 21c5590..44106af 100644
+--- a/README.md
++++ b/README.md
+@@ -7,7 +7,7 @@ Panduan lengkap: **PANDUAN-DEPLOY.md** (pasang dan env), **PANDUAN-ANDROID.md**
+ - `index.html`, `polish.css`, `glass.css`, `settings.css`: aplikasi dan tampilannya
+ - `api/chat.js`: Faisal AI (percakapan) lewat OpenRouter
+ - `api/imagine.js`: generate gambar dan wallpaper lewat OpenRouter Images API
+-- `api/persona.js`: kepribadian dan aturan Faisal AI (dibangun dari `index.html`)
++- `api/_persona.js`: kepribadian dan aturan Faisal AI (dibangun dari `index.html`)
+ - `api/contacts.js`, `channels.js`, `sync.js`, `quota.js`, `admin.js`, `config.js`, `tts.js`, `assist.js`, `_lib.js`: akun, chat teman, saluran, kuota, dll
+ - `api/assetlinks.js`: Digital Asset Links untuk APK (TWA)
+ - `android/`: template Bubblewrap
+@@ -26,4 +26,4 @@ Catatan: fitur **Suara Faisal** (`api/tts.js`) tidak termasuk perubahan ini dan
+ ## Keamanan dan biaya
+ - Jangan tempel API key di `index.html`, di chat, atau tempat umum. Kalau bocor, hapus di dashboard penyedia dan buat baru.
+ - Server punya pembatas laju di Firestore (chat, gambar, pesan, lampiran, grup). Pasang juga batas pengeluaran di OpenRouter.
+-- Mengubah kepribadian: edit RULES di `index.html`, lalu jalankan `node scripts/gen-persona.js` (atau salin ke `api/persona.js`).
++- Mengubah kepribadian: edit RULES di `index.html`, lalu jalankan `node scripts/gen-persona.js` (atau salin ke `api/_persona.js`).
+diff --git a/api/[...path].js b/api/[...path].js
+new file mode 100644
+index 0000000..edbc0b8
+--- /dev/null
++++ b/api/[...path].js
+@@ -0,0 +1,37 @@
++'use strict';
++// Router tunggal untuk endpoint ringan, supaya jumlah Serverless Function tetap di bawah batas 12 paket Vercel Hobby.
++// URL TIDAK berubah: /api/admin, /api/assetlinks, /api/config, /api/links, /api/quota, /api/sync tetap bekerja seperti semula.
++// Setiap endpoint tetap berupa modul sendiri (api/_admin.js dst.; awalan "_" = bukan Serverless Function) dan dipanggil apa adanya,
++// jadi metode HTTP, validasi, autentikasi, CORS, status, dan isi respons tidak diubah.
++// Endpoint lain (chat, assist, tts, imagine, contacts, channels, feedback, security) tetap file sendiri karena berat / punya batas sendiri.
++// Catatan: file spesifik (mis. api/chat.js) selalu didahulukan Vercel sebelum catch-all ini.
++// Require memakai string literal supaya Vercel menyertakan modulnya saat build.
++const ROUTES = {
++  admin: () => require('./_admin.js'),
++  assetlinks: () => require('./_assetlinks.js'),
++  config: () => require('./_config.js'),
++  links: () => require('./_links_public.js'),
++  quota: () => require('./_quota.js'),
++  sync: () => require('./_sync.js'),
++};
++
++// Nama endpoint dari URL. Hanya /api/<nama> (satu segmen) yang diterima; /api/config/x tetap 404 seperti dulu.
++function routeName(req) {
++  const p = String(req.url || '').split('?')[0].replace(/\/+$/, '');
++  if (p === '/.well-known/assetlinks.json') return 'assetlinks';   // jaga-jaga kalau URL asli terbawa lewat rewrite vercel.json
++  const m = /^\/api\/([^/]+)$/.exec(p);
++  if (m) return m[1];
++  if (!p.startsWith('/api/')) {                                    // cadangan: parameter catch-all dari Vercel
++    const q = req.query && req.query.path;
++    if (Array.isArray(q) && q.length === 1) return String(q[0]);
++    if (typeof q === 'string') return q;
++  }
++  return '';
++}
++
++module.exports = async function router(req, res) {
++  let name = '';
++  try { name = decodeURIComponent(routeName(req)); } catch (e) { name = ''; }
++  if (!Object.prototype.hasOwnProperty.call(ROUTES, name)) return res.status(404).json({ error: 'Tidak ditemukan.' });
++  return ROUTES[name]()(req, res);
++};
+diff --git a/api/admin.js b/api/_admin.js
+similarity index 100%
+rename from api/admin.js
+rename to api/_admin.js
+diff --git a/api/assetlinks.js b/api/_assetlinks.js
+similarity index 100%
+rename from api/assetlinks.js
+rename to api/_assetlinks.js
+diff --git a/api/config.js b/api/_config.js
+similarity index 100%
+rename from api/config.js
+rename to api/_config.js
+diff --git a/api/links.js b/api/_links_public.js
+similarity index 100%
+rename from api/links.js
+rename to api/_links_public.js
+diff --git a/api/persona.js b/api/_persona.js
+similarity index 100%
+rename from api/persona.js
+rename to api/_persona.js
+diff --git a/api/quota.js b/api/_quota.js
+similarity index 100%
+rename from api/quota.js
+rename to api/_quota.js
+diff --git a/api/sync.js b/api/_sync.js
+similarity index 100%
+rename from api/sync.js
+rename to api/_sync.js
+diff --git a/api/chat.js b/api/chat.js
+index 866c58b..0caa474 100644
+--- a/api/chat.js
++++ b/api/chat.js
+@@ -1,7 +1,7 @@
+ // Server kecil untuk Faisal AI (Vercel Serverless Function).
+ // Penyedia AI: OpenRouter saja (env OPENROUTER_API_KEY). Tidak memakai Gemini / Google AI Studio.
+ // Key disimpan di environment variable, tidak pernah dikirim ke browser.
+-const PERSONA = require('./persona.js');
++const PERSONA = require('./_persona.js');
+ const L = require('./_lib.js');
+ 
+ // Daftar model OpenRouter, dicoba berurutan kalau yang pertama gagal. Pisahkan dengan koma di FAISAL_MODELS.
+diff --git a/scripts/count-functions.js b/scripts/count-functions.js
+new file mode 100644
+index 0000000..5dc3a7d
+--- /dev/null
++++ b/scripts/count-functions.js
+@@ -0,0 +1,15 @@
++// Menghitung Serverless Function yang akan dibuat Vercel dari folder api/ (file .js/.mjs/.cjs/.ts tanpa awalan "_").
++// Jalankan sebelum deploy:  node scripts/count-functions.js   (gagal dengan kode 1 kalau lebih dari 12 = batas paket Hobby)
++const fs = require('fs'), path = require('path');
++const LIMIT = 12, root = path.resolve(__dirname, '..', 'api');
++const out = [];
++(function walk(d, rel) {
++  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
++    if (e.name.startsWith('_') || e.name.startsWith('.')) continue;        // awalan "_" = modul pendukung, bukan fungsi
++    if (e.isDirectory()) walk(path.join(d, e.name), rel + e.name + '/');
++    else if (/\.(js|mjs|cjs|ts)$/.test(e.name)) out.push('api/' + rel + e.name);
++  }
++})(root, '');
++out.sort(); out.forEach((f) => console.log('  ' + f));
++console.log(`Total Serverless Function: ${out.length} (batas Hobby: ${LIMIT})`);
++if (out.length > LIMIT) { console.log('MELEBIHI BATAS'); process.exit(1); }
+diff --git a/scripts/gen-persona.js b/scripts/gen-persona.js
+index 8203262..2bb7a13 100644
+--- a/scripts/gen-persona.js
++++ b/scripts/gen-persona.js
+@@ -8,6 +8,6 @@ const b = src.indexOf(endMarker, a);
+ if (a < 0 || b < 0) throw new Error('blok KB/RULES tidak ditemukan');
+ const code = src.slice(a, b + endMarker.length);
+ const ctx = {}; vm.createContext(ctx); vm.runInContext(code + '\nthis.__R = RULES;', ctx);
+-const out = fs.readFileSync(dir + '/api/persona.js', 'utf8').split('\n')[0] + '\nmodule.exports = ' + JSON.stringify(ctx.__R) + ';\n';
+-if (process.argv[3] === 'check') { const cur = fs.readFileSync(dir + '/api/persona.js', 'utf8'); console.log(cur === out ? 'IDENTIK dengan persona.js sekarang' : 'BEDA (len ' + cur.length + ' vs ' + out.length + ')'); }
+-else { fs.writeFileSync(dir + '/api/persona.js', out); console.log('persona.js ditulis,', ctx.__R.length, 'karakter'); }
++const out = fs.readFileSync(dir + '/api/_persona.js', 'utf8').split('\n')[0] + '\nmodule.exports = ' + JSON.stringify(ctx.__R) + ';\n';
++if (process.argv[3] === 'check') { const cur = fs.readFileSync(dir + '/api/_persona.js', 'utf8'); console.log(cur === out ? 'IDENTIK dengan persona.js sekarang' : 'BEDA (len ' + cur.length + ' vs ' + out.length + ')'); }
++else { fs.writeFileSync(dir + '/api/_persona.js', out); console.log('persona.js ditulis,', ctx.__R.length, 'karakter'); }
+diff --git a/tests/links-feedback.test.js b/tests/links-feedback.test.js
+index 948b050..6378efb 100644
+--- a/tests/links-feedback.test.js
++++ b/tests/links-feedback.test.js
+@@ -16,7 +16,7 @@ function col(p){ let flt=[],ord=null,lim=1e9; const q={ doc:(id)=>ref(p+'/'+id),
+ const db={collection:(n)=>col(n), async runTransaction(fn){ return fn({get:(r)=>r.get(),set:(r,v)=>r.set(v),delete:(r)=>r.delete()}); }};
+ L.admin=()=>({firestore:()=>db});
+ L.getUser=async function(req){ const h=String(req.headers.authorization||''); if(!h.startsWith('Bearer ')) return null; const uid=h.slice(7); return {id:uid,email:uid+'@x',verified:true,authTime:Math.floor(Date.now()/1000)}; };
+-const K=require(ROOT+'/api/_links.js'), FB=require(ROOT+'/api/feedback.js'), PUB=require(ROOT+'/api/links.js');
++const K=require(ROOT+'/api/_links.js'), FB=require(ROOT+'/api/feedback.js'), PUB=require(ROOT+'/api/_links_public.js');
+ let ok=0,bad=0; const t=(n,c)=>{ if(c){ok++;console.log('  OK  '+n);}else{bad++;console.log('  GAGAL '+n);} };
+ const prof=(id)=>db.collection('profiles').doc(id), cl=(id)=>db.collection('contacts').doc(id).collection('list'), bl=(id)=>db.collection('blocks').doc(id).collection('list');
+ async function lk(me,b,hitFn){ const mine=(await prof(me).get()).data(); let out; const res={status(c){out={code:c};return res;},json(j){out.body=j;return res;}};
+diff --git a/tests/router.test.js b/tests/router.test.js
+new file mode 100644
+index 0000000..18ac0fa
+--- /dev/null
++++ b/tests/router.test.js
+@@ -0,0 +1,101 @@
++// Tes router: (1) kalau BASELINE_DIR diisi, bandingkan endpoint ASLI vs router (status, isi, header); (2) perilaku router. Jalankan: node tests/router.test.js
++// Membandingkan status, isi respons, dan header untuk tiap skenario.
++const Module = require('module'), path = require('path');
++const NEW = path.resolve(__dirname, '..'), OLD = process.env.BASELINE_DIR; // BASELINE_DIR = folder proyek ASLI (sebelum optimasi) untuk perbandingan; tanpa itu hanya perilaku router yang diuji
++const store = new Map();
++const ref = (p) => ({ path: p, collection: (n) => col(p + '/' + n),
++  async get() { const d = store.get(p); return { exists: d !== undefined, id: p.split('/').pop(), data: () => d, ref: ref(p) }; },
++  async set(v) { store.set(p, JSON.parse(JSON.stringify(v))); }, async update(v) { store.set(p, Object.assign({}, store.get(p), v)); }, async delete() { store.delete(p); } });
++function col(p) { let flt = [], ord = null, lim = 1e9; const q = {
++  doc: (id) => ref(p + '/' + id), async add(v) { const id = 'L' + store.size; await ref(p + '/' + id).set(v); return ref(p + '/' + id); },
++  where(f, o, v) { flt.push([f, o, v]); return q; }, orderBy(f, d) { ord = [f, d]; return q; }, limit(n) { lim = n; return q; },
++  async get() { let docs = [...store.keys()].filter((k) => k.startsWith(p + '/') && k.slice(p.length + 1).indexOf('/') < 0).sort().map((k) => ({ id: k.split('/').pop(), data: () => store.get(k), ref: ref(k), exists: true }));
++    flt.forEach(([f, o, v]) => { docs = docs.filter((d) => o === '>' ? d.data()[f] > v : d.data()[f] === v); });
++    if (ord) docs.sort((a, b) => ord[1] === 'desc' ? b.data()[ord[0]] - a.data()[ord[0]] : a.data()[ord[0]] - b.data()[ord[0]]);
++    docs = docs.slice(0, lim); return { docs, size: docs.length, empty: !docs.length, forEach: (f) => docs.forEach(f) }; } }; return q; }
++const db = { collection: (n) => col(n), async runTransaction(fn) { return fn({ get: (r) => r.get(), set: (r, v) => r.set(v), update: (r, v) => r.update(v) }); } };
++const USERS = { 'known@x': { uid: 'kn1' } };
++const auth = { async verifyIdToken(t) { if (t === 'bad') { const e = new Error('x'); e.code = 'auth/invalid-id-token'; throw e; } const [uid, email, ver] = t.split('|'); return { uid, email, email_verified: ver === '1', auth_time: 1 }; },
++  async getUserByEmail(e) { if (USERS[e]) return USERS[e]; throw new Error('no user'); } };
++const fake = { 'firebase-admin/app': { initializeApp: () => ({}), getApps: () => [], getApp: () => ({}), cert: (x) => x }, 'firebase-admin/auth': { getAuth: () => auth }, 'firebase-admin/firestore': { getFirestore: () => db } };
++const orig = Module._load; Module._load = function (r, ...a) { return fake[r] || orig.call(this, r, ...a); };
++Date.now = () => 1800000000000; const _origErr = console.error; console.error = () => {};
++
++const ENV_ON = { FIREBASE_SERVICE_ACCOUNT: '{"private_key":"-----BEGIN PRIVATE KEY-----x","project_id":"p","client_email":"a@b"}', FIREBASE_WEB_CONFIG: '{"apiKey":"K","projectId":"p"}', ADMIN_EMAILS: 'admin@x', CHECK_KEY: 'ck', LOGIN_GOOGLE: '1', LINK_DOMAIN: 'obrolan.chat' };
++const ENV_KEYS = [...Object.keys(ENV_ON), 'ANDROID_ASSETLINKS_JSON', 'ANDROID_PACKAGE_NAME', 'ANDROID_SHA256_FINGERPRINTS', 'SESSION_ENFORCE'];
++function setEnv(e) { ENV_KEYS.forEach((k) => delete process.env[k]); Object.assign(process.env, e); }
++function fresh(root) { Object.keys(require.cache).forEach((k) => { if (k.startsWith(root + '/api/')) delete require.cache[k]; }); }
++function mkRes() { const r = { code: 200, headers: {}, body: undefined, sent: false };
++  r.setHeader = (k, v) => { r.headers[String(k).toLowerCase()] = v; }; r.status = (c) => { r.code = c; return r; };
++  r.json = (j) => { r.body = j; r.sent = true; return r; }; r.send = (s) => { r.body = s; r.sent = true; return r; }; r.end = (s) => { r.body = s; r.sent = true; return r; }; return r; }
++const FP = Array(32).fill('AB').join(':');
++const AUTH = (u) => ({ authorization: 'Bearer ' + u });
++// [nama, metode, url, header, body]
++const S = (m, url, headers, body) => ({ m, url, h: headers || {}, b: body });
++const longChat = { id: 'chat-123', title: 'Judul', recs: [{ t: 'me', text: 'halo', ts: 5 }, { t: 'zzz', text: 'x'.repeat(5000) }], turns: [{ role: 'user', content: 'a' }, { role: 'x', content: 'b' }] };
++const SEEDS = () => { store.clear(); store.set('usernames/faisal', { uid: 'u9' }); store.set('profiles/u9', { linkOn: true, username: 'faisal', name: 'Faisal' }); store.set('invites/ABCDEFGHJK', { uid: 'u9' }); };
++const GROUPS = [
++  { env: ENV_ON, steps: [
++    // admin
++    S('GET', '/api/admin'), S('GET', '/api/admin', { authorization: 'Bearer bad' }), S('GET', '/api/admin', AUTH('u1|u1@x|1')), S('GET', '/api/admin', AUTH('a1|admin@x|1')), S('GET', '/api/admin', AUTH('a1|admin@x|0')),
++    S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'bukan-email', plan: 'pro' }), S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'known@x', plan: 'gold' }),
++    S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'nobody@x', plan: 'pro' }), S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'known@x', plan: 'pro', days: 9999 }),
++    S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'KNOWN@x ', plan: 'check' }), S('POST', '/api/admin', AUTH('a1|admin@x|1'), { email: 'known@x', plan: 'free' }), S('PUT', '/api/admin', AUTH('a1|admin@x|1')),
++    // quota
++    S('GET', '/api/quota'), S('GET', '/api/quota', AUTH('u1|u1@x|1')), S('PUT', '/api/quota', AUTH('u1|u1@x|1')), S('POST', '/api/quota', AUTH('u1|u1@x|1'), { kind: 'zzz' }), S('POST', '/api/quota', AUTH('u1|u1@x|1')),
++    ...Array(6).fill(0).map(() => S('POST', '/api/quota', AUTH('u1|u1@x|1'), { kind: 'photo' })), S('GET', '/api/quota', AUTH('u1|u1@x|1')),
++    // sync
++    S('GET', '/api/sync'), S('GET', '/api/sync', AUTH('u2|u2@x|1')), S('POST', '/api/sync', AUTH('u2|u2@x|1'), { chat: longChat }), S('GET', '/api/sync', AUTH('u2|u2@x|1')),
++    S('POST', '/api/sync', AUTH('u2|u2@x|1'), { chat: { id: '!!' } }), S('POST', '/api/sync', AUTH('u2|u2@x|1'), {}), S('POST', '/api/sync', AUTH('u2|u2@x|1'), { op: 'delete', id: 'x' }),
++    S('POST', '/api/sync', AUTH('u2|u2@x|1'), { op: 'delete', id: 'chat-123' }), S('GET', '/api/sync', AUTH('u2|u2@x|1')), S('DELETE', '/api/sync', AUTH('u2|u2@x|1')),
++    // config
++    S('GET', '/api/config', {}, undefined), { m: 'GET', url: '/api/config?check=1', q: { check: '1' } }, { m: 'GET', url: '/api/config?check=1&key=ck', q: { check: '1', key: 'ck' } }, { m: 'GET', url: '/api/config?check=1&key=salah', q: { check: '1', key: 'salah' } },
++    { m: 'POST', url: '/api/config', q: {} },
++    // links publik
++    { m: 'GET', url: '/api/links?u=faisal', q: { u: 'faisal' } }, { m: 'GET', url: '/api/links?code=abcdefghjk', q: { code: 'abcdefghjk' } }, { m: 'GET', url: '/api/links?u=tidakada', q: { u: 'tidakada' } },
++    { m: 'GET', url: '/api/links', q: {} }, { m: 'POST', url: '/api/links', q: {} }, { m: 'GET', url: '/api/links?u=@faisal', q: { u: '@faisal' } },
++    ...Array(62).fill(0).map(() => ({ m: 'GET', url: '/api/links?u=faisal', q: { u: 'faisal' }, h: { 'x-forwarded-for': '9.9.9.9' } })),
++    // assetlinks
++    S('GET', '/api/assetlinks'),
++  ] },
++  { env: Object.assign({}, ENV_ON, { ANDROID_ASSETLINKS_JSON: '[{"relation":["x"],"target":{"a":1}}]' }), steps: [S('GET', '/api/assetlinks')] },
++  { env: Object.assign({}, ENV_ON, { ANDROID_PACKAGE_NAME: 'com.faisal.app', ANDROID_SHA256_FINGERPRINTS: FP + ', ZZ' }), steps: [S('GET', '/api/assetlinks'), S('POST', '/api/assetlinks')] },
++  { env: Object.assign({}, ENV_ON, { ANDROID_PACKAGE_NAME: 'bukan paket', ANDROID_SHA256_FINGERPRINTS: 'AA:BB' }), steps: [S('GET', '/api/assetlinks')] },
++  // login dimatikan (tanpa env Firebase)
++  { env: {}, steps: [S('GET', '/api/admin'), S('GET', '/api/quota'), S('GET', '/api/sync'), S('GET', '/api/config'), { m: 'GET', url: '/api/config?check=1&key=x', q: { check: '1', key: 'x' } }, { m: 'GET', url: '/api/links?u=faisal', q: { u: 'faisal' } }, S('POST', '/api/links'), S('GET', '/api/assetlinks')] },
++  { env: Object.assign({}, ENV_ON, { SESSION_ENFORCE: '1' }), steps: [S('GET', '/api/quota', AUTH('u1|u1@x|1')), S('GET', '/api/sync', AUTH('u1|u1@x|1'))] },
++];
++async function run(root, viaRouter, g) {
++  setEnv(g.env); fresh(root); SEEDS();
++  const router = viaRouter ? require(root + '/api/[...path].js') : null; const out = [];
++  for (const s of g.steps) {
++    const name = s.url.split('?')[0].split('/').pop(); const req = { method: s.m, url: s.url, headers: s.h || {}, body: s.b, query: s.q || {} };
++    const res = mkRes(); let err = null;
++    try { await (viaRouter ? router(req, res) : require(root + '/api/' + name + '.js')(req, res)); } catch (e) { err = String(e && e.message).slice(0, 80); }
++    out.push(JSON.stringify({ step: s.m + ' ' + s.url, code: res.code, body: res.body, headers: res.headers, err }));
++  }
++  return out;
++}
++(async () => {
++  let ok = 0, bad = 0, n = 0;
++  for (const g of GROUPS) {
++    if (!OLD) continue; const a = await run(OLD, false, g), b = await run(NEW, true, g);
++    a.forEach((x, i) => { n++; if (x === b[i]) ok++; else { bad++; console.log('BEDA:\n  asli  ', x.slice(0, 300), '\n  router', b[i].slice(0, 300)); } });
++  }
++  console.log(`Perbandingan asli vs router: ${ok}/${n} identik, ${bad} beda`);
++  // --- perilaku khusus router ---
++  setEnv(ENV_ON); fresh(NEW); SEEDS(); const router = require(NEW + '/api/[...path].js'); let rk = 0, rb = 0;
++  const t = async (nm, req, want) => { const res = mkRes(); await router(Object.assign({ method: 'GET', headers: {}, query: {} }, req), res); const good = res.code === want; good ? rk++ : rb++; console.log((good ? '  OK   ' : '  GAGAL ') + nm + ' -> ' + res.code); };
++  await t('/api/tidakada -> 404', { url: '/api/tidakada' }, 404);
++  await t('/api/constructor -> 404 (bukan properti prototipe)', { url: '/api/constructor' }, 404);
++  await t('/api/__proto__ -> 404', { url: '/api/__proto__' }, 404);
++  await t('/api/config/extra -> 404', { url: '/api/config/extra' }, 404);
++  await t('/api/ (kosong) -> 404', { url: '/api/' }, 404);
++  await t('/api/config/ (slash akhir) -> 200', { url: '/api/config/' }, 200);
++  await t('/api/%63onfig (di-encode) -> 200', { url: '/api/%63onfig' }, 200);
++  await t('/.well-known/assetlinks.json -> 200', { url: '/.well-known/assetlinks.json' }, 200);
++  await t('cadangan req.query.path=[config] -> 200', { url: '/x', query: { path: ['config'] } }, 200);
++  await t('cadangan req.query.path=[config,x] -> 404', { url: '/x', query: { path: ['config', 'x'] } }, 404);
++  console.log(`Perilaku router: ${rk} OK, ${rb} gagal`);
++  process.exit(bad || rb ? 1 : 0);
++})();
