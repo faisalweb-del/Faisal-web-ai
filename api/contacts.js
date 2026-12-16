@@ -755,7 +755,7 @@ module.exports = async function handler(req, res) {
       if (blocked || !theirE.exists || theirE.data().status !== 'ok') return res.status(200).json({});
       if (hit('pres' + me, 120, 60 * 1000)) return L.bad(res, 429, 'Terlalu cepat.');
       const ps = await prof(id).get(), pd = ps.exists ? ps.data() : {}, now = Date.now();
-      return res.status(200).json({ on: !!pd.on && now - (pd.seen || 0) < 55000, seen: pd.seen || 0 });
+      return res.status(200).json({ on: !!pd.on && now - (pd.seen || 0) < 100000, seen: pd.seen || 0 });
     }
 
     if (op === 'send') {
