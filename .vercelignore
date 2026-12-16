@@ -1,0 +1,7 @@
+# Berkas yang tidak dibutuhkan saat berjalan di Vercel (hemat ukuran/jumlah file deploy)
+tests
+scripts
+android
+*.md
+CATATAN-UPDATE-DESEMBER.txt
+api/optimasi-fungsi.patch

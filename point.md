@@ -174,3 +174,10 @@ menu + densitas 76/76 (6 ukuran layar); boot `index.html` asli 0 error JS; sinta
 - Video `video/cara-tautan.mp4` (1280x720, 10 dtk, H.264, 30 fps, ~650 KB) + poster; baris "Cara membuat tautan" di tab Saya dan tombol di halaman Tautan & Username.
 - Faisal AI: FAQ (3 entri baru) + aturan TAUTAN CHAT di `index.html`; `api/_persona.js` dibangun ulang dari sana. Teks FAQ "HD-kan foto" yang masih menyebut Generate gambar sudah dibetulkan.
 - Tes: security 22, links-feedback 53, router 10, nomor-pm 26. BELUM: Firebase asli, HP nyata, domain obrolan.chat, pemutaran video di Android.
+
+
+## 23. Hemat kuota Vercel/Firestore (15 Des 2026)
+- Struktur Vercel sudah valid: 9 fungsi, `@vercel/fs-detectors` tanpa error/peringatan, `@vercel/routing-utils` valid, ukuran 25 MB / 95 file. "Penuh lagi" paling mungkin kuota pemakaian (invocation, provisioned memory, Firestore baca/tulis), bukan jumlah fungsi.
+- Akar: polling chat 1 dtk. Kini `pollDelay()` adaptif (index.html), ping 45 dtk, kehadiran 30 dtk, penyegaran daftar 45 dtk, batas online server 100 dtk. Simulasi: hemat 58% (chat ramai) sampai 91% (di latar). `tests/polling.test.js`.
+- `.vercelignore` baru. Tes polling ditambahkan ke tests/README.md dan OPTIMASI-FUNGSI-VERCEL.md.
+- BELUM dikerjakan (permintaan pesan sebelumnya): hapus tautan username (pakai tautan nomor +07 saja), logo login jadi Partical Message, DPI/ukuran seperti WhatsApp 360dp, bar navigasi tidak hilang, geser untuk reply + perbaikan pratinjau reply transparan di stiker, menu dengan ikon SVG, notifikasi (nama + foto bulat + balasan), semua foto kontak bulat.
