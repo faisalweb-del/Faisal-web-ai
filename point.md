@@ -181,3 +181,10 @@ menu + densitas 76/76 (6 ukuran layar); boot `index.html` asli 0 error JS; sinta
 - Akar: polling chat 1 dtk. Kini `pollDelay()` adaptif (index.html), ping 45 dtk, kehadiran 30 dtk, penyegaran daftar 45 dtk, batas online server 100 dtk. Simulasi: hemat 58% (chat ramai) sampai 91% (di latar). `tests/polling.test.js`.
 - `.vercelignore` baru. Tes polling ditambahkan ke tests/README.md dan OPTIMASI-FUNGSI-VERCEL.md.
 - BELUM dikerjakan (permintaan pesan sebelumnya): hapus tautan username (pakai tautan nomor +07 saja), logo login jadi Partical Message, DPI/ukuran seperti WhatsApp 360dp, bar navigasi tidak hilang, geser untuk reply + perbaikan pratinjau reply transparan di stiker, menu dengan ikon SVG, notifikasi (nama + foto bulat + balasan), semua foto kontak bulat.
+
+
+## 24. Satu fungsi saja (15 Des 2026)
+- Pemicu: pengguna sengaja menambah `_` pada nama file agar deploy lolos, lalu ZIP update menimpa dan mengembalikan nama tanpa `_` (fungsi bertambah lagi). Penjelasan kuota di bagian 23 hanyalah dugaan tambahan; polling adaptif tetap dipakai.
+- Semua handler jadi `api/_<nama>.js`; satu-satunya fungsi `api/[...path].js` (ROUTES berisi 14 endpoint). `vercel.json` functions -> `api/[...path].js` (maxDuration 60). Pola `api/imagine.js` lama akan membuat deploy ditolak bila filenya berubah, jadi sudah diganti.
+- `scripts/fix-underscore.js` (--check/--timpa/--simpan) + tes `tests/structure.test.js` dan `tests/fix-underscore.test.js`. Pesan klien "Upload api/..." diganti "Deploy ulang proyek".
+- Tes: structure 11, fix-underscore 9, security 22, links-feedback 53, router 10, nomor-pm 26, polling 9. BELUM: deploy sungguhan di Vercel, 60 detik untuk semua endpoint di akunmu (batas Hobby bergantung Fluid Compute).

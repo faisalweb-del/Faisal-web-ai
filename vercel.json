@@ -44,7 +44,7 @@
     }
   ],
   "functions": {
-    "api/imagine.js": {
+    "api/[...path].js": {
       "maxDuration": 60
     }
   },

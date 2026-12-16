@@ -28,3 +28,11 @@ Perbaikan (index.html + api/contacts.js):
 
 Cara memastikan penyebab di akunmu: Vercel > Project > Usage (lihat mana yang mendekati 100%), dan Vercel > Deployments > deploy yang gagal > pesan error. Batas lain Hobby: 100 deploy per hari, jadi gabungkan beberapa perubahan dalam satu deploy.
 
+## Versi 2: SATU fungsi saja (15 Des 2026)
+Masalah berulang: tiap kali berkas dari ZIP lain disalin, file `api/<nama>.js` (tanpa `_`) muncul lagi dan menimpa penamaan `_nama.js`, sehingga jumlah fungsi naik lagi dan deploy gagal. Sekarang SEMUA handler (chat, assist, tts, imagine, contacts, channels, feedback, security, dan yang ringan) berawalan `_` dan dilayani router `api/[...path].js`.
+- Jumlah Serverless Function: 1 (dicek dengan `@vercel/fs-detectors`: tanpa error/peringatan). `vercel.json` memakai `"functions": {"api/[...path].js": {"maxDuration": 60}}` (batas 60 dtk berlaku untuk semua endpoint; sebelumnya hanya imagine).
+- URL tidak berubah (`/api/chat`, `/api/contacts`, dst.). Nama berawalan `_` atau tak dikenal dijawab 404.
+- Endpoint baru: buat `api/_nama.js` + satu baris di `ROUTES` pada `api/[...path].js`. Jangan membuat file tanpa `_`.
+- Kalau ada file tanpa `_` muncul lagi: `node scripts/fix-underscore.js` (ganti nama + tambah rute). Isi sama = duplikat dihapus; isi beda = berhenti dan minta pilih `--timpa` (pakai file baru) atau `--simpan` (pakai versi `_`). `--check` hanya memeriksa.
+- Tes penjaga: `node tests/structure.test.js` (hanya router yang menjadi fungsi, semua endpoint yang dipanggil aplikasi punya rute, modul bisa dimuat) dan `node tests/fix-underscore.test.js`.
+
